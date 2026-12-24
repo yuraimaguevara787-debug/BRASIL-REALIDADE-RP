@@ -332,6 +332,82 @@ for(let row=0;row<5;row++)for(let col=0;col<9;col++){
   const awning=new THREE.Mesh(new THREE.BoxGeometry(8.8,.35,6.8),mat(x%2?0xc65d48:0x397d70));awning.position.set(x,3.45,445);scene.add(awning);
  }
 }
+// Parque público da orla: quadra esportiva, playground, bancos e arborização.
+{
+ const parkGround=new THREE.Mesh(new THREE.BoxGeometry(500,.12,76),mat(0x71805d));
+ parkGround.position.set(-20,.055,378);scene.add(parkGround);
+ const parkWalk=new THREE.Mesh(new THREE.BoxGeometry(500,.16,5),mat(0xc9bda7));
+ parkWalk.position.set(-20,.14,418);scene.add(parkWalk);
+ // Quadra poliesportiva com pintura de linhas e duas tabelas.
+ const courtX=-285,courtZ=378,courtW=54,courtD=32;
+ const court=new THREE.Mesh(new THREE.BoxGeometry(courtW,.18,courtD),mat(0x397b70));
+ court.position.set(courtX,.17,courtZ);scene.add(court);
+ const courtLine=mat(0xe8e4d5);
+ for(const [x,z,w,d] of [
+  [courtX,courtZ-courtD/2+.35,courtW,.12],
+  [courtX,courtZ+courtD/2-.35,courtW,.12],
+  [courtX-courtW/2+.35,courtZ,.12,courtD],
+  [courtX+courtW/2-.35,courtZ,.12,courtD],
+  [courtX,courtZ,.12,courtD]
+ ]){
+  const line=new THREE.Mesh(new THREE.BoxGeometry(w,.035,d),courtLine);line.position.set(x,.28,z);scene.add(line);
+ }
+ const centerCircle=new THREE.Mesh(new THREE.RingGeometry(4.6,4.85,24),courtLine);
+ centerCircle.rotation.x=-Math.PI/2;centerCircle.position.set(courtX,.29,courtZ);scene.add(centerCircle);
+ const hoopMat=mat(0x42494b),backboardMat=mat(0xe9e5d8),rimMat=mat(0xd66e3c);
+ for(const side of [-1,1]){
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,3.2,6),hoopMat);
+  pole.position.set(courtX+side*23,1.8,courtZ);scene.add(pole);
+  const board=new THREE.Mesh(new THREE.BoxGeometry(2.8,1.8,.16),backboardMat);
+  board.position.set(courtX+side*23,3.35,courtZ);scene.add(board);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(.62,.075,5,14),rimMat);
+  rim.position.set(courtX+side*21.65,2.75,courtZ);rim.rotation.x=Math.PI/2;scene.add(rim);
+ }
+ // Playground colorido com escorregador, balanço e piso emborrachado.
+ const playFloor=new THREE.Mesh(new THREE.BoxGeometry(46,.16,25),mat(0xc5a16d));
+ playFloor.position.set(45,.15,378);scene.add(playFloor);
+ const playPostMat=mat(0x3f7180),playAccent=mat(0xd87548);
+ for(const x of [28,62]){
+  const post=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,4,6),playPostMat);
+  post.position.set(x,2.15,374);scene.add(post);
+ }
+ const platform=new THREE.Mesh(new THREE.BoxGeometry(24,.55,5),mat(0xe4c36a));
+ platform.position.set(45,3.4,374);scene.add(platform);
+ const slide=new THREE.Mesh(new THREE.BoxGeometry(5,.22,11),playAccent);
+ slide.position.set(45,1.75,382);slide.rotation.x=-.22;scene.add(slide);
+ const swingBar=new THREE.Mesh(new THREE.BoxGeometry(18,.22,.22),hoopMat);
+ swingBar.position.set(45,3.8,388);scene.add(swingBar);
+ for(const x of [39,51]){
+  const chain=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,2.2,5),hoopMat);
+  chain.position.set(x,2.65,388);scene.add(chain);
+  const seat=new THREE.Mesh(new THREE.BoxGeometry(3,.22,1.1),playAccent);
+  seat.position.set(x,1.5,388);scene.add(seat);
+ }
+ // Bancos voltados para o calçadão e árvores espaçadas para não bloquear a quadra.
+ const benchWood=mat(0x906b49),benchMetal=mat(0x41494a);
+ for(let x=-490;x<=470;x+=120){
+  const seat=new THREE.Mesh(new THREE.BoxGeometry(8,.35,1.5),benchWood);
+  seat.position.set(x,.85,410);scene.add(seat);
+  for(const side of [-1,1]){
+   const leg=new THREE.Mesh(new THREE.BoxGeometry(.35,1,.35),benchMetal);
+   leg.position.set(x+side*3,.45,410);scene.add(leg);
+  }
+ }
+ const parkTreeTrunk=mat(0x70513a),parkTreeLeaf=mat(0x397447);
+ for(const [x,z] of [[-510,350],[-450,402],[-390,350],[-150,350],[-90,410],[115,350],[165,410],[300,350],[390,410],[490,350]]){
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.28,.38,3.2,6),parkTreeTrunk);
+  trunk.position.set(x,1.6,z);scene.add(trunk);
+  const crown=new THREE.Mesh(new THREE.SphereGeometry(2.5,7,6),parkTreeLeaf);
+  crown.position.set(x,4,z);scene.add(crown);
+ }
+ // Iluminação baixa do parque.
+ for(const x of [-430,-210,10,230,450]){
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,4.5,6),hoopMat);
+  pole.position.set(x,2.25,420);scene.add(pole);
+  const light=new THREE.Mesh(new THREE.SphereGeometry(.28,7,6),new THREE.MeshBasicMaterial({color:0xffd79a}));
+  light.position.set(x,4.55,420);scene.add(light);
+ }
+}
 // Porto e área central com armazéns e guindastes estilizados.
 for(const [x,z] of [[520,-250],[640,-300],[760,-230]]){
  const warehouse=new THREE.Mesh(new THREE.BoxGeometry(54,13,28),mat(0xaaa99e));warehouse.position.set(x,6.5,z);scene.add(warehouse);
@@ -575,6 +651,9 @@ function drawMinimap(t){
   const ctx=miniCtx,w=mini.width,h=mini.height,cx=w/2,cy=h/2,scale=.105;
   ctx.clearRect(0,0,w,h);ctx.fillStyle="#344b3b";ctx.fillRect(0,0,w,h);
   const px=x=>cx+(x-player.position.x)*scale,py=z=>cy+(z-player.position.z)*scale;
+  // Parque da orla e quadra esportiva.
+  ctx.fillStyle="#71805d";ctx.fillRect(px(-270),py(340),52,8);
+  ctx.fillStyle="#397b70";ctx.fillRect(px(-312),py(394),6,4);
   ctx.fillStyle="#62666a";
   for(let n=-10;n<=10;n++){ctx.fillRect(px(n*120)-1.5,0,3,h);ctx.fillRect(0,py(n*120)-1.5,w,3);}
   ctx.fillStyle="#e4c36a";for(const m of markets)ctx.fillRect(px(m.x)-3,py(m.z)-3,6,6);
