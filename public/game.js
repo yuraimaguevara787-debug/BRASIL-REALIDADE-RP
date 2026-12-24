@@ -1,16 +1,40 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 let socket = null;
+let selectedServer = "1";
 const lobby = document.getElementById("lobby");
 const $=id=>document.getElementById(id);
-document.querySelectorAll("#serverList button").forEach(button => button.addEventListener("click", () => {
-  if (socket?.connected) socket.disconnect();
-  document.querySelectorAll("#serverList button").forEach(b => b.disabled = true);
-  const serverId = button.dataset.server;
-  button.textContent = "Conectando ao " + button.textContent + "...";
-  socket = io({ auth: { serverId }, reconnection: true, reconnectionAttempts: 8, timeout: 12000 });
-  socket.once("connect", () => { lobby.hidden = true; document.querySelectorAll("#serverList button").forEach(b => b.disabled = false); });
-  socket.once("connect_error", () => { button.textContent = "Falha ao conectar · " + button.dataset.server; document.querySelectorAll("#serverList button").forEach(b => b.disabled = false); });
-}));
+const serverButtons=[...document.querySelectorAll("#serverList button")];
+function selectServer(button){
+  selectedServer=button.dataset.server;
+  serverButtons.forEach(b=>{b.classList.toggle("selected",b===button);b.setAttribute("aria-pressed",String(b===button));});
+  $("selectedServerName").textContent=button.querySelector(".server-name").textContent;
+  $("lobbyStatus").textContent="Servidor selecionado · pronto para entrar";
+}
+serverButtons.forEach(button=>button.addEventListener("click",()=>selectServer(button)));
+async function refreshServerCounts(){
+  try{const response=await fetch("/api/servers",{cache:"no-store"});if(!response.ok)throw new Error("status "+response.status);const servers=await response.json();for(const server of servers){const count=$("players-"+server.id);if(count)count.textContent=server.players+" online";}}
+  catch{$("lobbyStatus").textContent="Não foi possível atualizar os jogadores agora.";}
+}
+refreshServerCounts();setInterval(refreshServerCounts,15000);
+function bindSocketEvents(s){
+  s.on("world:init",list=>list.forEach(p=>{if(p.id!==s.id)makeOther(p);}));
+  s.on("player:join",p=>makeOther(p));
+  s.on("player:move",p=>{const g=others.get(p.id);if(g){g.position.set(p.x,0,p.z);g.rotation.y=p.rotation;}});
+  s.on("player:leave",id=>{const g=others.get(id);if(g){scene.remove(g);others.delete(id);}});
+  s.on("connect",()=>{$("status").textContent="Online · Servidor Brasil "+s.io.opts.auth.serverId+" · "+s.id.slice(0,5);$("lobbyStatus").textContent="Conectado! Entrando na cidade...";lobby.hidden=true;});
+  s.on("disconnect",()=>{$("status").textContent="Reconectando...";});
+  s.on("connect_error",err=>{$("lobbyStatus").textContent="Falha na conexão: "+(err.message||"tente novamente");$("lobbyPlay").disabled=false;$("lobbyPlay").textContent="TENTAR NOVAMENTE";});
+  s.on("chat:message",m=>{const d=document.createElement("div");d.textContent=m.name+": "+m.text;messages.append(d);while(messages.children.length>6)messages.firstChild.remove();});
+}
+function connectToSelectedServer(){
+  $("lobbyPlay").disabled=true;$("lobbyPlay").textContent="CONECTANDO...";
+  $("lobbyStatus").textContent="Conectando ao servidor Brasil "+selectedServer+"...";
+  if(socket){socket.removeAllListeners();socket.disconnect();}
+  socket=io({auth:{serverId:selectedServer},reconnection:true,reconnectionAttempts:8,timeout:15000});
+  bindSocketEvents(socket);
+}
+$("lobbyPlay").addEventListener("click",connectToSelectedServer);
+selectServer(serverButtons[0]);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9db7c2);
 scene.fog = new THREE.Fog(0x9db7c2, 75, 220);
@@ -390,18 +414,11 @@ renderer.domElement.addEventListener("pointerup",()=>drag=false);
 renderer.domElement.addEventListener("pointermove",e=>{if(drag){yaw-=(e.clientX-last.x)*.005;last={x:e.clientX,y:e.clientY};}});
 document.querySelectorAll("#mobile button").forEach(b=>{const k=b.dataset.key;b.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true;});["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));});
 function makeOther(p){const g=makeCharacter(0x874a37);g.position.set(p.x,0,p.z);scene.add(g);others.set(p.id,g);}
-socket.on("world:init",list=>list.forEach(p=>{if(p.id!==socket.id)makeOther(p);}));
-socket.on("player:join",p=>makeOther(p));
-socket.on("player:move",p=>{const g=others.get(p.id);if(g){g.position.set(p.x,0,p.z);g.rotation.y=p.rotation;}});
-socket.on("player:leave",id=>{const g=others.get(id);if(g){scene.remove(g);others.delete(id);}});
-socket.on("connect",()=>$("status").textContent="Online · Servidor Brasil "+socket.io.opts.auth.serverId+" · "+socket.id.slice(0,5));
-socket.on("disconnect",()=>$("status").textContent="Reconectando...");
 const form=$("chatForm"),input=$("chatInput"),messages=$("messages");
-form.addEventListener("submit",e=>{e.preventDefault();if(input.value.trim())socket.emit("chat:message",input.value.trim());input.value="";});
-socket.on("chat:message",m=>{const d=document.createElement("div");d.textContent=m.name+": "+m.text;messages.append(d);while(messages.children.length>6)messages.firstChild.remove();});
+form.addEventListener("submit",e=>{e.preventDefault();if(input.value.trim()&&socket?.connected)socket.emit("chat:message",input.value.trim());input.value="";});
 save();
 function iNpc(npc){return pedestrians.indexOf(npc)*.7;}
 function animate(t){requestAnimationFrame(animate);updateTrafficSignals(t);const dt=Math.min((t-lastFrame)/1000,.1);lastFrame=t;gameMinutes=(gameMinutes+dt*2)%1440;const hour=Math.floor(gameMinutes/60),minute=Math.floor(gameMinutes%60);$("clock").textContent=String(hour).padStart(2,"0")+":"+String(minute).padStart(2,"0")+" · "+(hour<6?"Madrugada":hour<12?"Manhã":hour<18?"Tarde":"Noite");const light=Math.max(.16,Math.sin(gameMinutes/1440*Math.PI*2-Math.PI/2)*.5+.5);sun.intensity=.22+light*1.12;scene.background.setHSL(.56,.24,.18+light*.39);scene.fog.color.copy(scene.background);if(t-lastNeeds>1000){updateNeeds();lastNeeds=t;}const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);const running=keys.shift&&energy>1&&food>0&&water>0,speed=running?.19:.12;let dx=(Math.sin(yaw)*f+Math.cos(yaw)*side)*speed,dz=(Math.cos(yaw)*f-Math.sin(yaw)*side)*speed;const moving=!!(dx||dz);if(currentVehicle){currentVehicle.rotation.y+=side*.035;const v=f*.34;currentVehicle.position.x+=Math.sin(currentVehicle.rotation.y)*v;currentVehicle.position.z+=Math.cos(currentVehicle.rotation.y)*v;player.position.copy(currentVehicle.position);player.rotation.y=currentVehicle.rotation.y;for(const wheel of currentVehicle.children.filter(o=>o.geometry?.type==="CylinderGeometry"))wheel.rotation.x+=v*.7;dx=0;dz=0;}else{const nextX=THREE.MathUtils.clamp(player.position.x+dx,-1240,1240),nextZ=THREE.MathUtils.clamp(player.position.z+dz,-1240,1240);const blocked=buildingColliders.some(b=>Math.abs(nextX-b.x)<b.halfW&&Math.abs(nextZ-b.z)<b.halfD);if(!blocked){player.position.x=nextX;player.position.z=nextZ;}if(moving)player.rotation.y=Math.atan2(dx,dz);}const gait=moving?Math.sin(t*.014)*(running?.62:.38):0;player.userData.legs?.forEach((limb,i)=>limb.rotation.x=gait*(i===0?1:-1));player.userData.arms?.forEach((limb,i)=>limb.rotation.x=-gait*(i===0?1:-1));for(const npc of pedestrians){npc.userData.walkTimer-=dt;if(npc.userData.walkTimer<=0){npc.userData.direction+=(Math.random()-.5)*2;npc.userData.walkTimer=2+Math.random()*6;}const a=npc.userData.direction;npc.position.x+=Math.sin(a)*dt*.7;npc.position.z+=Math.cos(a)*dt*.7;npc.rotation.y=a;const step=Math.sin(t*.006+iNpc(npc))*0.25;npc.userData.legs?.forEach((leg,i)=>leg.rotation.x=step*(i? -1:1));}
-const focus=currentVehicle?currentVehicle:player;const target=new THREE.Vector3(focus.position.x-Math.sin(yaw)*8,5.0,focus.position.z-Math.cos(yaw)*8);camera.position.lerp(target,.12);camera.lookAt(focus.position.x,1.2,focus.position.z);if(t-lastSend>80){socket.emit("player:move",{x:player.position.x,z:player.position.z,rotation:player.rotation.y});lastSend=t;}drawMinimap(t);renderer.render(scene,camera);}
+const focus=currentVehicle?currentVehicle:player;const target=new THREE.Vector3(focus.position.x-Math.sin(yaw)*8,5.0,focus.position.z-Math.cos(yaw)*8);camera.position.lerp(target,.12);camera.lookAt(focus.position.x,1.2,focus.position.z);if(t-lastSend>80){if(socket?.connected)socket.emit("player:move",{x:player.position.x,z:player.position.z,rotation:player.rotation.y});lastSend=t;}drawMinimap(t);renderer.render(scene,camera);}
 animate(0);
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700 ? .82 : 1.05));renderer.setSize(innerWidth,innerHeight);});
