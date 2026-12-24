@@ -189,7 +189,23 @@ function makeCar(x,z,color,rotation=0){
   for(const side of [-1,1]){
     const headlight=new THREE.Mesh(new THREE.BoxGeometry(.42,.2,.08),lampMat);headlight.position.set(side*.62,.82,-2.05);g.add(headlight);
     const tail=new THREE.Mesh(new THREE.BoxGeometry(.38,.18,.08),mat(0xb52e28));tail.position.set(side*.65,.82,2.05);g.add(tail);
+    // Retrovisores laterais e maçanetas.
+    const mirror=new THREE.Mesh(new THREE.BoxGeometry(.18,.13,.24),mat(color));mirror.position.set(side*1.08,1.22,-.82);g.add(mirror);
+    const handle=new THREE.Mesh(new THREE.BoxGeometry(.22,.055,.045),mat(0xd0d0c8));handle.position.set(side*1.035,.91,-.05);g.add(handle);
+    // Linhas discretas das portas e frisos laterais.
+    const doorLine=new THREE.Mesh(new THREE.BoxGeometry(.025,.48,.025),mat(0x34383a));doorLine.position.set(side*1.035,.79,.62);g.add(doorLine);
+    const sideTrim=new THREE.Mesh(new THREE.BoxGeometry(.035,.07,2.7),mat(0x55595b));sideTrim.position.set(side*1.04,.62,.05);g.add(sideTrim);
+    // Calotas simples para dar leitura às rodas.
+    for(const zz of [-1.35,1.35]){
+      const hub=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.215,8),mat(0x9da2a3));
+      hub.rotation.z=Math.PI/2;hub.position.set(side*1.13,.43,zz);g.add(hub);
+    }
   }
+  // Para-choques, grade frontal e placa traseira.
+  const bumperFront=new THREE.Mesh(new THREE.BoxGeometry(1.92,.18,.18),mat(0x42484b));bumperFront.position.set(0,.48,-2.08);g.add(bumperFront);
+  const bumperRear=new THREE.Mesh(new THREE.BoxGeometry(1.92,.18,.18),mat(0x42484b));bumperRear.position.set(0,.48,2.08);g.add(bumperRear);
+  const grille=new THREE.Mesh(new THREE.BoxGeometry(.68,.22,.045),mat(0x242a2d));grille.position.set(0,.69,-2.105);g.add(grille);
+  const plate=new THREE.Mesh(new THREE.BoxGeometry(.48,.13,.035),mat(0xe8e5d8));plate.position.set(0,.68,2.105);g.add(plate);
   g.position.set(x,0,z);g.rotation.y=rotation;scene.add(g);cars.push(g);return g;
 }
 [[120,8,0xd2b34d,0],[-120,-12,0x3f7196,Math.PI/2],[240,122,0x9c4438,Math.PI],[-240,8,0xd6d2c8,Math.PI/2],[360,-240,0x4b7656,0],[-360,240,0x393d46,Math.PI/2]].forEach(v=>makeCar(...v));
