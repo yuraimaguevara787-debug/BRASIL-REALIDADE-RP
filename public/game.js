@@ -53,6 +53,8 @@ const trimMat = mat(0x766b5c);
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200,1200),textured(0xffffff,grassTexture,58,58));
 ground.rotation.x=-Math.PI/2;scene.add(ground);
 const roadMat=textured(0xffffff,asphaltTexture,5,5),sidewalk=textured(0xffffff,concreteTexture,4,4),lineMat=mat(0xd6c99c);
+const lampMat=new THREE.MeshBasicMaterial({color:0xffd99a});
+const unitBox=new THREE.BoxGeometry(1,1,1);
 function road(x,z,w,d){
  const m=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),roadMat);m.position.set(x,.06,z);scene.add(m);
  const s=new THREE.Mesh(new THREE.BoxGeometry(w,.16,d+3),sidewalk);s.position.set(x,-.02,z);scene.add(s);
