@@ -150,14 +150,28 @@ const workSign=new THREE.Mesh(new THREE.BoxGeometry(5,.7,.12),mat(0x3caa72));wor
 function makeCharacter(shirtColor=0x294e78){
   const g=new THREE.Group();
   const skin=mat(0xb9825d), shirt=mat(shirtColor), pants=mat(0x292f39), shoes=mat(0x17191d);
+  const detail=mat(0x20252b), belt=mat(0x171b20), hair=mat(0x29211d);
   const torso=new THREE.Mesh(new THREE.BoxGeometry(.72,.82,.38),shirt);torso.position.y=1.25;g.add(torso);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(.25,9,7),skin);head.position.y=1.86;g.add(head);
-  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.11,.12,.18,7),skin);neck.position.y=1.72;g.add(neck);
+  // Costuras, gola e faixa da cintura para dar leitura melhor ao personagem.
+  const collar=new THREE.Mesh(new THREE.TorusGeometry(.13,.035,5,10),skin);collar.position.set(0,1.67,0);g.add(collar);
+  const shirtStripe=new THREE.Mesh(new THREE.BoxGeometry(.055,.58,.018),mat(0xffffff));shirtStripe.position.set(.19,1.27,.197);g.add(shirtStripe);
+  const waist=new THREE.Mesh(new THREE.BoxGeometry(.73,.12,.4),belt);waist.position.set(0,.82,0);g.add(waist);
+  const buckle=new THREE.Mesh(new THREE.BoxGeometry(.13,.1,.035),mat(0xc3a65e));buckle.position.set(0,.82,.22);g.add(buckle);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.25,12,9),skin);head.position.y=1.86;g.add(head);
+  const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.255,10,6,0,Math.PI*2,0,Math.PI*.48),hair);hairCap.position.y=1.91;g.add(hairCap);
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(.11,.12,.18,8),skin);neck.position.y=1.72;g.add(neck);
+  // Olhos e sobrancelhas discretos, posicionados na frente do rosto.
+  const eyeMat=new THREE.MeshBasicMaterial({color:0x17191b});
   for(const side of [-1,1]){
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(.025,6,5),eyeMat);eye.position.set(side*.085,1.89,.226);g.add(eye);
+    const brow=new THREE.Mesh(new THREE.BoxGeometry(.075,.018,.025),hair);brow.position.set(side*.085,1.94,.225);g.add(brow);
     const arm=new THREE.Mesh(new THREE.BoxGeometry(.2,.72,.22),shirt);arm.position.set(side*.48,1.27,0);g.add(arm);(g.userData.arms??=[]).push(arm);
-    const hand=new THREE.Mesh(new THREE.SphereGeometry(.11,6,5),skin);hand.position.set(side*.49,.88,0);g.add(hand);
+    const cuff=new THREE.Mesh(new THREE.BoxGeometry(.205,.12,.225),mat(0x343a40));cuff.position.set(side*.48,.96,0);g.add(cuff);
+    const hand=new THREE.Mesh(new THREE.SphereGeometry(.11,7,6),skin);hand.position.set(side*.49,.88,0);g.add(hand);
     const leg=new THREE.Mesh(new THREE.BoxGeometry(.27,.72,.3),pants);leg.position.set(side*.19,.48,0);g.add(leg);(g.userData.legs??=[]).push(leg);
+    const knee=new THREE.Mesh(new THREE.BoxGeometry(.275,.12,.31),detail);knee.position.set(side*.19,.43,.012);g.add(knee);
     const shoe=new THREE.Mesh(new THREE.BoxGeometry(.29,.13,.42),shoes);shoe.position.set(side*.19,.12,.06);g.add(shoe);
+    const sole=new THREE.Mesh(new THREE.BoxGeometry(.3,.035,.43),mat(0x08090a));sole.position.set(side*.19,.055,.06);g.add(sole);
   }
   return g;
 }
