@@ -453,6 +453,57 @@ for(let row=0;row<5;row++)for(let col=0;col<9;col++){
   light.position.set(x,4.55,420);scene.add(light);
  }
 }
+// Centro de serviços públicos para dar vida ao roleplay: polícia, UPA e bombeiros.
+{
+ const civic=[
+  {x:620,z:20,w:42,d:25,color:0xc8c9c3,accent:0x315b78,label:"POLICIA",stripe:0x315b78},
+  {x:790,z:20,w:42,d:25,color:0xe2ddd0,accent:0x3c8b83,label:"UPA 24H",stripe:0x3c8b83},
+  {x:960,z:20,w:42,d:25,color:0xd5c9b8,accent:0xc65d42,label:"BOMBEIROS",stripe:0xc65d42}
+ ];
+ for(const f of civic){
+  const group=new THREE.Group();
+  const base=new THREE.Mesh(new THREE.BoxGeometry(f.w,.35,f.d),mat(0x777b78));base.position.y=.18;group.add(base);
+  const body=new THREE.Mesh(new THREE.BoxGeometry(f.w-2,8,f.d-2),mat(f.color));body.position.y=4.25;group.add(body);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(f.w, .65,f.d),mat(0x555b5c));roof.position.y=8.55;group.add(roof);
+  const stripe=new THREE.Mesh(new THREE.BoxGeometry(f.w-2,.85,.22),mat(f.stripe));stripe.position.set(0,5.9,-f.d/2-.12);group.add(stripe);
+  const sign=new THREE.Mesh(new THREE.BoxGeometry(f.w*.7,1.65,.28),mat(f.accent));sign.position.set(0,7.25,-f.d/2-.18);group.add(sign);
+  const door=new THREE.Mesh(new THREE.BoxGeometry(3.1,4.4,.18),mat(0x40545b));door.position.set(0,2.35,-f.d/2-.2);group.add(door);
+  for(const side of [-1,1]){
+   const win=new THREE.Mesh(new THREE.BoxGeometry(7,2.3,.16),new THREE.MeshLambertMaterial({color:0x7895a0,transparent:true,opacity:.85}));
+   win.position.set(side*11,5.2,-f.d/2-.2);group.add(win);
+   const sideWin=new THREE.Mesh(new THREE.BoxGeometry(.16,2.3,7),new THREE.MeshLambertMaterial({color:0x7895a0,transparent:true,opacity:.85}));
+   sideWin.position.set(side*(f.w/2-.8),5.2,0);group.add(sideWin);
+  }
+  group.position.set(f.x,0,f.z);scene.add(group);
+  buildingColliders.push({x:f.x,z:f.z,halfW:f.w/2+1,halfD:f.d/2+1,height:9});
+  // Totem vertical na entrada com a cor da instituição.
+  const totem=new THREE.Mesh(new THREE.BoxGeometry(1.4,3.8,.65),mat(f.accent));
+  totem.position.set(f.x-f.w/2-3,1.9,f.z-f.d/2-2);scene.add(totem);
+  const cap=new THREE.Mesh(new THREE.BoxGeometry(1.8,.25,.9),mat(0xe7e4d9));
+  cap.position.set(f.x-f.w/2-3,3.85,f.z-f.d/2-2);scene.add(cap);
+ }
+ // Estacionamentos públicos com vagas demarcadas diante dos serviços.
+ const lot=new THREE.Mesh(new THREE.BoxGeometry(470,.12,30),mat(0x45494b));
+ lot.position.set(790,.08,49);scene.add(lot);
+ const paint=mat(0xe8e2d1);
+ for(let x=570;x<=1010;x+=12){
+  const line=new THREE.Mesh(new THREE.BoxGeometry(.16,.035,12),paint);
+  line.position.set(x,.17,44);scene.add(line);
+ }
+ const curb=new THREE.Mesh(new THREE.BoxGeometry(470,.3,.7),mat(0xc9c5b9));
+ curb.position.set(790,.2,64);scene.add(curb);
+ // Área de embarque da UPA e heliponto de emergência.
+ const ambulanceBay=new THREE.Mesh(new THREE.BoxGeometry(24,.12,12),mat(0x397b70));
+ ambulanceBay.position.set(790,.16,-2);scene.add(ambulanceBay);
+ const H=new THREE.Mesh(new THREE.BoxGeometry(5,.04,5),mat(0xf1eee3));
+ H.position.set(790,.25,-2);scene.add(H);
+ const pad=new THREE.Mesh(new THREE.CylinderGeometry(8,8,.18,24),mat(0x555b5c));
+ pad.position.set(790,.12,-48);scene.add(pad);
+ const ring=new THREE.Mesh(new THREE.RingGeometry(6.7,7.1,24),mat(0xf0eee5));
+ ring.rotation.x=-Math.PI/2;ring.position.set(790,.23,-48);scene.add(ring);
+ const helipadMark=new THREE.Mesh(new THREE.BoxGeometry(2.2,.04,7),mat(0xf0eee5));
+ helipadMark.position.set(790,.25,-48);scene.add(helipadMark);
+}
 // Porto e área central com armazéns e guindastes estilizados.
 for(const [x,z] of [[520,-250],[640,-300],[760,-230]]){
  const warehouse=new THREE.Mesh(new THREE.BoxGeometry(54,13,28),mat(0xaaa99e));warehouse.position.set(x,6.5,z);scene.add(warehouse);
@@ -702,6 +753,10 @@ function drawMinimap(t){
   // Marina pesqueira da orla.
   ctx.fillStyle="#397f9a";ctx.fillRect(px(-550),py(650),116,18);
   ctx.fillStyle="#80664a";ctx.fillRect(px(-459),py(548),2,13);ctx.fillRect(px(426),py(548),2,13);
+  // Centro cívico: polícia, UPA e bombeiros.
+  ctx.fillStyle="#315b78";ctx.fillRect(px(620)-3,py(20)-3,6,6);
+  ctx.fillStyle="#3c8b83";ctx.fillRect(px(790)-3,py(20)-3,6,6);
+  ctx.fillStyle="#c65d42";ctx.fillRect(px(960)-3,py(20)-3,6,6);
   ctx.fillStyle="#62666a";
   for(let n=-10;n<=10;n++){ctx.fillRect(px(n*120)-1.5,0,3,h);ctx.fillRect(0,py(n*120)-1.5,w,3);}
   ctx.fillStyle="#e4c36a";for(const m of markets)ctx.fillRect(px(m.x)-3,py(m.z)-3,6,6);
