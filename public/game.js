@@ -1,0 +1,73 @@
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+const socket = io();
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9bc5d4);
+scene.fog = new THREE.Fog(0x9bc5d4, 55, 190);
+const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, .1, 260);
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "low-power" });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = false;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x607060, 2));
+const sun = new THREE.DirectionalLight(0xffffff, 1.1);
+sun.position.set(-30, 60, 20);
+scene.add(sun);
+const mat = color => new THREE.MeshLambertMaterial({ color });
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), mat(0x668b58));
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+const roadMat = mat(0x343b40), sidewalk = mat(0x9a9a91), lineMat = mat(0xe5d9a6);
+function road(x,z,w,d) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),roadMat); m.position.set(x,.06,z); scene.add(m);
+  const s = new THREE.Mesh(new THREE.BoxGeometry(w,.16,d+3),sidewalk); s.position.set(x,-.02,z); scene.add(s);
+  if (w>d) for(let i=-Math.floor(w/12);i<=Math.floor(w/12);i++){const l=new THREE.Mesh(new THREE.BoxGeometry(.12,.02,1.8),lineMat);l.position.set(x+i*12,.13,z);scene.add(l);}
+}
+for(let i=-4;i<=4;i++){road(i*28,0,9,230);road(0,i*28,230,9);}
+const buildingMats=[0xc8b9a1,0xb5c0c4,0xd0c7b4,0x9faeaa,0xd4b8a0].map(mat);
+const unitBox = new THREE.BoxGeometry(1,1,1);
+for(let x=-100;x<=100;x+=14) for(let z=-100;z<=100;z+=14) {
+  if(Math.abs(x%28)<7||Math.abs(z%28)<7) continue;
+  const h=5+Math.random()*22,w=6+Math.random()*4,d=6+Math.random()*4;
+  const b=new THREE.Mesh(unitBox,buildingMats[Math.floor(Math.random()*buildingMats.length)]);
+  b.scale.set(w,h,d);b.position.set(x,h/2,z);scene.add(b);
+}
+const treeMat=mat(0x397447),trunkMat=mat(0x70523a);
+for(let i=0;i<110;i++){const x=(Math.random()-.5)*210,z=(Math.random()-.5)*210;if(Math.abs(x%28)<8||Math.abs(z%28)<8)continue;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,2,5),trunkMat);trunk.position.set(x,1,z);scene.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.5,6,5),treeMat);crown.position.set(x,3,z);scene.add(crown);}
+const markets=[];
+for(const [x,z] of [[18,18],[-38,32],[46,-40]]){const shop=new THREE.Mesh(new THREE.BoxGeometry(5,3.5,4),mat(0xe8e0ce));shop.position.set(x,1.75,z);scene.add(shop);const sign=new THREE.Mesh(new THREE.BoxGeometry(3.8,.65,.12),mat(0xe0b94f));sign.position.set(x,3,z-2.06);scene.add(sign);markets.push(new THREE.Vector3(x,0,z));}
+const workPoint=new THREE.Vector3(-18,0,18);
+const work=new THREE.Mesh(new THREE.BoxGeometry(6,3.2,5),mat(0x7e9baf));work.position.set(workPoint.x,1.6,workPoint.z);scene.add(work);
+const workSign=new THREE.Mesh(new THREE.BoxGeometry(4,.6,.12),mat(0x3caa72));workSign.position.set(workPoint.x,2.8,workPoint.z-2.56);scene.add(workSign);
+const player=new THREE.Group();
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.9,3,6),mat(0x245b9b));body.position.y=1;player.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.28,8,6),mat(0xc88d68));head.position.y=1.8;player.add(head);scene.add(player);
+const others=new Map();
+let keys={},yaw=0,drag=false,last={x:0,y:0},lastSend=0;
+let food=100,water=100,energy=100,money=500,gameMinutes=480,lastFrame=0;
+try{const s=JSON.parse(localStorage.getItem("brasil-realidade-save")||"null");if(s){food=s.food??food;water=s.water??water;energy=s.energy??energy;money=s.money??money;player.position.set(s.x||0,0,s.z||0);}}catch{}
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem("brasil-realidade-save",JSON.stringify({food,water,energy,money,x:player.position.x,z:player.position.z}));}catch{}$("wallet").textContent="Saldo: R$ "+Math.floor(money).toLocaleString("pt-BR");}
+function updateNeeds(){food=Math.max(0,food-.012);water=Math.max(0,water-.018);if(keys.shift&&(keys.w||keys.a||keys.s||keys.d))energy=Math.max(0,energy-.08);else energy=Math.min(100,energy+.035);$("food").textContent=Math.round(food);$("water").textContent=Math.round(water);$("energy").textContent=Math.round(energy);save();}
+function interact(){const market=markets.some(m=>Math.hypot(player.position.x-m.x,player.position.z-m.z)<7);const atWork=Math.hypot(player.position.x-workPoint.x,player.position.z-workPoint.z)<8;if(market){if(money>=35){money-=35;food=Math.min(100,food+35);water=Math.min(100,water+45);$("hint").textContent="Compra feita: comida e água. -R$ 35.";}else $("hint").textContent="Saldo insuficiente.";}else if(atWork){if(food<10||water<10||energy<10)$("hint").textContent="Recupere suas necessidades antes de trabalhar.";else{money+=120;energy=Math.max(0,energy-18);food=Math.max(0,food-8);water=Math.max(0,water-12);$("hint").textContent="Turno de entregador concluído! +R$ 120.";} }else $("hint").textContent="Chegue perto do mercado ou do prédio azul e pressione E.";save();}
+addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==="e"&&!e.repeat)interact();});
+addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
+renderer.domElement.addEventListener("pointerdown",e=>{drag=true;last={x:e.clientX,y:e.clientY};renderer.domElement.setPointerCapture(e.pointerId);});
+renderer.domElement.addEventListener("pointerup",()=>drag=false);
+renderer.domElement.addEventListener("pointermove",e=>{if(drag){yaw-=(e.clientX-last.x)*.005;last={x:e.clientX,y:e.clientY};}});
+document.querySelectorAll("#mobile button").forEach(b=>{const k=b.dataset.key;b.addEventListener("pointerdown",e=>{e.preventDefault();keys[k]=true;});["pointerup","pointerleave","pointercancel"].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false));});
+function makeOther(p){const g=new THREE.Group();const m=new THREE.Mesh(new THREE.CapsuleGeometry(.42,.9,3,6),mat(0x9a4d35));m.position.y=1;g.add(m);const h=new THREE.Mesh(new THREE.SphereGeometry(.28,8,6),mat(0xc88d68));h.position.y=1.8;g.add(h);g.position.set(p.x,0,p.z);scene.add(g);others.set(p.id,g);}
+socket.on("world:init",list=>list.forEach(p=>{if(p.id!==socket.id)makeOther(p);}));
+socket.on("player:join",p=>makeOther(p));
+socket.on("player:move",p=>{const g=others.get(p.id);if(g){g.position.set(p.x,0,p.z);g.rotation.y=p.rotation;}});
+socket.on("player:leave",id=>{const g=others.get(id);if(g){scene.remove(g);others.delete(id);}});
+socket.on("connect",()=>$("status").textContent="Online · "+socket.id.slice(0,5));
+socket.on("disconnect",()=>$("status").textContent="Reconectando...");
+const form=$("chatForm"),input=$("chatInput"),messages=$("messages");
+form.addEventListener("submit",e=>{e.preventDefault();if(input.value.trim())socket.emit("chat:message",input.value.trim());input.value="";});
+socket.on("chat:message",m=>{const d=document.createElement("div");d.textContent=m.name+": "+m.text;messages.append(d);while(messages.children.length>6)messages.firstChild.remove();});
+save();
+function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-lastFrame)/1000,.1);lastFrame=t;gameMinutes=(gameMinutes+dt*2)%1440;const hour=Math.floor(gameMinutes/60),minute=Math.floor(gameMinutes%60);$("clock").textContent=String(hour).padStart(2,"0")+":"+String(minute).padStart(2,"0")+" · "+(hour<6?"Madrugada":hour<12?"Manhã":hour<18?"Tarde":"Noite");const light=Math.max(.16,Math.sin(gameMinutes/1440*Math.PI*2-Math.PI/2)*.5+.5);sun.intensity=.18+light*1.15;scene.background.setHSL(.54,.28,.16+light*.43);scene.fog.color.copy(scene.background);if(t-lastSend>1000){updateNeeds();lastSend=t;}const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);const running=keys.shift&&energy>1&&food>0&&water>0,speed=running?.19:.12;const dx=(Math.sin(yaw)*f+Math.cos(yaw)*side)*speed,dz=(Math.cos(yaw)*f-Math.sin(yaw)*side)*speed;player.position.x+=dx;player.position.z+=dz;if(dx||dz)player.rotation.y=Math.atan2(dx,dz);const target=new THREE.Vector3(player.position.x-Math.sin(yaw)*7,4.2,player.position.z-Math.cos(yaw)*7);camera.position.lerp(target,.12);camera.lookAt(player.position.x,1.2,player.position.z);if(t-lastSend>80){socket.emit("player:move",{x:player.position.x,z:player.position.z,rotation:player.rotation.y});lastSend=t;}renderer.render(scene,camera);}
+animate(0);
+addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);});
