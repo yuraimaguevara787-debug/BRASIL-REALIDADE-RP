@@ -61,6 +61,28 @@ function road(x,z,w,d){
  if(w>d)for(let i=-Math.floor(w/24);i<=Math.floor(w/24);i++){const l=new THREE.Mesh(new THREE.BoxGeometry(.14,.02,2.4),lineMat);l.position.set(x+i*24,.13,z);scene.add(l);}
 }
 for(let i=-4;i<=4;i++){road(i*120,0,14,1120);road(0,i*120,1120,14);}
+// Faixas de pedestres nas principais esquinas; InstancedMesh mantém poucas chamadas de desenho.
+{
+ const stripeGeometry=new THREE.BoxGeometry(12,.025,.62);
+ const stripeMaterial=new THREE.MeshBasicMaterial({color:0xe7e5dc});
+ const verticalCrossings=new THREE.InstancedMesh(stripeGeometry,stripeMaterial,9*9*2*5);
+ const horizontalGeometry=new THREE.BoxGeometry(.62,.025,12);
+ const horizontalCrossings=new THREE.InstancedMesh(horizontalGeometry,stripeMaterial,9*9*2*5);
+ const dummy=new THREE.Object3D();let vi=0,hi=0;
+ for(let gx=-4;gx<=4;gx++)for(let gz=-4;gz<=4;gz++){
+  for(const side of [-1,1]){
+   for(let stripe=0;stripe<5;stripe++){
+    dummy.position.set(gx*120,.155,gz*120+side*(10.5+stripe*.82));
+    dummy.rotation.set(0,0,0);dummy.updateMatrix();verticalCrossings.setMatrixAt(vi++,dummy.matrix);
+    dummy.position.set(gx*120+side*(10.5+stripe*.82),.155,gz*120);
+    dummy.updateMatrix();horizontalCrossings.setMatrixAt(hi++,dummy.matrix);
+   }
+  }
+ }
+ verticalCrossings.instanceMatrix.needsUpdate=true;
+ horizontalCrossings.instanceMatrix.needsUpdate=true;
+ scene.add(verticalCrossings,horizontalCrossings);
+}
 road(0,-535,1100,18);road(0,535,1100,18);road(-535,0,18,1100);road(535,0,18,1100);
 function districtAt(x,z){
  if(x < -190)return "industrial";
