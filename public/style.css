@@ -7,7 +7,7 @@
 
 
 /* Lobby de entrada original, inspirado em menus de RP mobile. */
-#lobby{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(16px,3vw,38px) clamp(16px,5vw,64px);background:linear-gradient(90deg,rgba(5,13,18,.91) 0%,rgba(7,17,22,.72) 42%,rgba(5,13,18,.88) 100%),linear-gradient(0deg,rgba(4,11,15,.76),transparent 55%);font-family:system-ui;color:#fff;overflow:auto}
+#lobby{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(16px,3vw,38px) clamp(16px,5vw,64px);background:linear-gradient(90deg,rgba(5,13,18,.72) 0%,rgba(7,17,22,.40) 43%,rgba(5,13,18,.76) 100%),linear-gradient(0deg,rgba(4,11,15,.58),transparent 58%);font-family:system-ui;color:#fff;overflow:auto}
 #lobby[hidden]{display:none}.lobby-top,.lobby-footer{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .lobby-brand{display:flex;align-items:center;gap:12px;font-weight:950;letter-spacing:1.4px;font-size:clamp(14px,2vw,21px);line-height:1.05}.lobby-brand>span:last-child{display:grid;gap:4px}.lobby-brand b{color:#e8bf68}.lobby-brand small{font-size:9px;letter-spacing:3px;color:#a8b6bb}
 .brand-mark{display:grid;place-items:center;width:42px;height:42px;border:2px solid #e8bf68;border-radius:12px;color:#e8bf68;font-weight:1000;font-size:18px;transform:rotate(-5deg)}
@@ -28,3 +28,5 @@
 canvas{position:fixed;inset:0;z-index:0}#hud,#chat,#minimap,#mobile{z-index:2}
 @media(max-width:760px){#lobby{padding:15px;gap:16px}.lobby-top{align-items:flex-start}.lobby-content{grid-template-columns:1fr;gap:12px;max-width:500px}.lobby-copy{padding:8px 0 0}.lobby-copy h1{font-size:clamp(34px,10vw,54px);margin:9px 0}.lobby-copy p{font-size:12px;margin:8px 0}.lobby-highlights{margin-top:12px;gap:6px}.lobby-highlights span{font-size:8px;padding:7px}.server-panel{padding:15px}.server-panel h2{font-size:19px}.server-option{padding:8px 9px}.lobby-footer{font-size:8px}.lobby-region{font-size:9px;padding:7px 9px}}
 @media(max-height:700px) and (min-width:761px){#lobby{padding-top:12px;padding-bottom:12px}.lobby-copy h1{font-size:48px}.server-panel{padding:15px}.server-option{padding:7px 9px}.lobby-highlights{margin-top:14px}}
+
+@media(min-width:761px){.lobby-content{grid-template-columns:minmax(0,1fr) minmax(300px,400px);gap:clamp(18px,4vw,60px)}.lobby-copy{max-width:520px}.server-panel{background:linear-gradient(145deg,rgba(13,28,36,.91),rgba(10,19,25,.86))}}
