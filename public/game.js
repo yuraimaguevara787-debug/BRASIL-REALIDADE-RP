@@ -88,7 +88,38 @@ for(let x=-500;x<=500;x+=38){
    const win=new THREE.Mesh(new THREE.BoxGeometry(1.15,1.35,.08),glassMat);win.position.set(x+xx,yy,z-d/2-.06);scene.add(win);
   }
   const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.25,.22,d+.25),roofMat);roof.position.set(x,h+.1,z);scene.add(roof);
-  if(district==="residential"&&Math.random()>.65){const balcony=new THREE.Mesh(new THREE.BoxGeometry(w*.65,.16,.65),balconyMat);balcony.position.set(x,h*.55,z-d/2-.28);scene.add(balcony);}
+  // Detalhes arquitetônicos extras, com geometria simples para manter bom desempenho mobile.
+  const floorsDetail=Math.max(1,Math.min(10,Math.floor(h/3.2)));
+  for(let floor=0;floor<floorsDetail;floor++){
+   const yy=2.1+floor* Math.max(3.1,(h-2)/floorsDetail);
+   if(yy>h-1)continue;
+   for(const side of [-1,1]){
+    const winSide=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.25,.07),glassMat);
+    winSide.position.set(x+side*(w/2+.045),yy,z);winSide.rotation.y=Math.PI/2;scene.add(winSide);
+    if(d>10&&floor%2===0){
+     const sideWindow=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.2,.07),glassMat);
+     sideWindow.position.set(x,yy,z+side*(d/2+.045));scene.add(sideWindow);
+    }
+   }
+  }
+  if(h>13){
+   const rooftop=new THREE.Mesh(new THREE.BoxGeometry(w*.32,.65,d*.28),balconyMat);
+   rooftop.position.set(x-w*.22,h+.52,z+d*.18);scene.add(rooftop);
+   if(district==="business"){
+    const antenna=new THREE.Mesh(new THREE.CylinderGeometry(.045,.07,2.8,5),trimMat);
+    antenna.position.set(x+w*.25,h+1.5,z);scene.add(antenna);
+   }
+  }
+  if(district==="residential"&&Math.random()>.48){
+   const balcony=new THREE.Mesh(new THREE.BoxGeometry(w*.65,.16,.65),balconyMat);
+   balcony.position.set(x,h*.55,z-d/2-.28);scene.add(balcony);
+   const rail=new THREE.Mesh(new THREE.BoxGeometry(w*.65,.48,.09),balconyMat);
+   rail.position.set(x,h*.55+.25,z-d/2-.58);scene.add(rail);
+  }
+  if(Math.random()>.58){
+   const ac=new THREE.Mesh(new THREE.BoxGeometry(.65,.48,.38),mat(0x777d7e));
+   ac.position.set(x+w*.28,Math.min(h-1,3.2+Math.random()*Math.max(0,h-5)),z-d/2-.25);scene.add(ac);
+  }
  }
 }
 // Litoral com areia, mar e píeres.
