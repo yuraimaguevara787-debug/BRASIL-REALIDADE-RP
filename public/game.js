@@ -1,6 +1,7 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 let socket = null;
 const lobby = document.getElementById("lobby");
+const $=id=>document.getElementById(id);
 document.querySelectorAll("#serverList button").forEach(button => button.addEventListener("click", () => {
   if (socket?.connected) socket.disconnect();
   document.querySelectorAll("#serverList button").forEach(b => b.disabled = true);
@@ -377,7 +378,7 @@ let jobRole="entregador";
 const jobInfo={entregador:{name:"Entregador",pay:120},mecanico:{name:"Mecânico",pay:150},motorista:{name:"Motorista",pay:135},seguranca:{name:"Segurança",pay:160}};
 $("jobRole").addEventListener("change",e=>{jobRole=e.target.value; $("hint").textContent="Profissão selecionada: "+jobInfo[jobRole].name+". Vá ao centro de serviços e pressione E para concluir um turno.";});
 try{const s=JSON.parse(localStorage.getItem("brasil-realidade-save")||"null");if(s){food=s.food??food;water=s.water??water;energy=s.energy??energy;money=s.money??money;player.position.set(s.x||0,0,s.z||0);}}catch{}
-const $=id=>document.getElementById(id);
+
 function save(){try{localStorage.setItem("brasil-realidade-save",JSON.stringify({food,water,energy,money,x:player.position.x,z:player.position.z}));}catch{}$("wallet").textContent="Saldo: R$ "+Math.floor(money).toLocaleString("pt-BR");}
 function updateNeeds(){food=Math.max(0,food-.012);water=Math.max(0,water-.018);if(keys.shift&&(keys.w||keys.a||keys.s||keys.d))energy=Math.max(0,energy-.08);else energy=Math.min(100,energy+.035);$("food").textContent=Math.round(food);$("water").textContent=Math.round(water);$("energy").textContent=Math.round(energy);save();}
 function interact(){const market=markets.some(m=>Math.hypot(player.position.x-m.x,player.position.z-m.z)<7);const atWork=Math.hypot(player.position.x-workPoint.x,player.position.z-workPoint.z)<8;if(market){if(money>=35){money-=35;food=Math.min(100,food+35);water=Math.min(100,water+45);$("hint").textContent="Compra feita: comida e água. -R$ 35.";}else $("hint").textContent="Saldo insuficiente.";}else if(atWork){if(food<10||water<10||energy<10)$("hint").textContent="Recupere suas necessidades antes de trabalhar.";else{const pay=jobInfo[jobRole].pay;money+=pay;energy=Math.max(0,energy-18);food=Math.max(0,food-8);water=Math.max(0,water-12);$("hint").textContent="Turno de "+jobInfo[jobRole].name+" concluído! +R$ "+pay+".";} }else $("hint").textContent="Chegue perto do mercado ou do prédio azul e pressione E.";save();}
