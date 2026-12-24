@@ -91,3 +91,14 @@ canvas{touch-action:none}
  #mobile{transform:scale(.88);transform-origin:bottom right}
 }
 @media(min-width:761px){#hud{max-width:370px}#help{max-width:340px}}
+
+/* Controles explícitos para emuladores Android no PC */
+.emulator-setting{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 auto 10px}
+#emulatorMode{border:1px solid #e8bf68;background:#142a32;color:#f4d38d;padding:10px 15px;border-radius:8px;font-size:11px;font-weight:900;letter-spacing:.5px;cursor:pointer}
+.emulator-setting small{font-size:10px;color:#d1dadd}
+html.emulator-mode #mobile{display:grid!important;opacity:.94;right:18px;bottom:18px;transform:scale(.94);transform-origin:bottom right}
+html.emulator-mode #mobile button{width:48px;height:44px}
+html.emulator-mode #mobile #sprintBtn{width:auto!important;min-width:104px}
+html.emulator-mode #hud{max-width:350px}
+@media(min-width:761px){html.emulator-mode #mobile{grid-template-columns:repeat(3,48px);gap:5px}html.emulator-mode #mobile>div{grid-column:1/4;display:flex;gap:5px}html.emulator-mode #mobile>button{grid-column:2}html.emulator-mode #mobile #sprintBtn{grid-column:1/4;width:100%!important}html.emulator-mode #mobile #interactBtn{grid-column:1}html.emulator-mode #mobile #vehicleBtn{grid-column:3}}
+@media(max-width:760px){.emulator-setting{margin-bottom:6px}.emulator-setting small{width:100%;text-align:center}}
