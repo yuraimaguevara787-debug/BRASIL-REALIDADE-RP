@@ -9,6 +9,8 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 1.15));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = false;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
 document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdce8ff, 0x514638, 1.65));
 const sun = new THREE.DirectionalLight(0xffe0ad, 1.35);
@@ -28,7 +30,8 @@ function road(x,z,w,d) {
   if (w>d) for(let i=-Math.floor(w/12);i<=Math.floor(w/12);i++){const l=new THREE.Mesh(new THREE.BoxGeometry(.12,.02,1.8),lineMat);l.position.set(x+i*12,.13,z);scene.add(l);}
 }
 for(let i=-4;i<=4;i++){road(i*28,0,9,230);road(0,i*28,230,9);}
-const buildingMats=[0xc8b9a1,0xb5c0c4,0xd0c7b4,0x9faeaa,0xd4b8a0].map(mat);
+const buildingMats=[0xc8b9a1,0xb5c0c4,0xd0c7b4,0x9faeaa,0xd4b8a0,0xb9a58e,0x8f9b9e,0xd1c5aa].map(mat);
+const balconyMat=mat(0x5c6263),roofMat=mat(0x766b5c),glassMat=new THREE.MeshLambertMaterial({color:0x526b78,emissive:0x101a20});
 const unitBox = new THREE.BoxGeometry(1,1,1);
 for(let x=-100;x<=100;x+=14) for(let z=-100;z<=100;z+=14) {
   if(Math.abs(x%28)<7||Math.abs(z%28)<7) continue;
@@ -43,8 +46,46 @@ for(let x=-100;x<=100;x+=14) for(let z=-100;z<=100;z+=14) {
       sill.position.set(x+xx,yy-.68,z-d/2-.04);scene.add(sill);
     }
   }
-  const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.25,.22,d+.25),trimMat);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.25,.22,d+.25),roofMat);
   roof.position.set(x,h+.1,z);scene.add(roof);
+  for(let side of [-1,1]){
+    for(let yy=2.1;yy<h-1;yy+=3.2){
+      for(let xx=-w/2+1.3;xx<w/2-.5;xx+=2.4){
+        const win=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.35,.09),glassMat);
+        win.position.set(x+xx,yy,z+side*(d/2+.055));scene.add(win);
+        if(Math.random()>.55){
+          const balcony=new THREE.Mesh(new THREE.BoxGeometry(1.35,.12,.55),balconyMat);
+          balcony.position.set(x+xx,yy-.83,z+side*(d/2+.28));scene.add(balcony);
+          const rail=new THREE.Mesh(new THREE.BoxGeometry(1.35,.42,.07),balconyMat);
+          rail.position.set(x+xx,yy-.58,z+side*(d/2+.52));scene.add(rail);
+        }
+      }
+    }
+  }
+  if(Math.random()>.42){
+    const rooftop=new THREE.Mesh(new THREE.BoxGeometry(w*.42,1.1,d*.4),buildingMats[Math.floor(Math.random()*buildingMats.length)]);
+    rooftop.position.set(x,h+.75,z);scene.add(rooftop);
+  }
+}
+// Mobiliario urbano: postes, luminárias e faixas de pedestres.
+const poleMat=mat(0x34383a),lampMat=new THREE.MeshBasicMaterial({color:0xffd99a});
+for(let axis=-4;axis<=4;axis++){
+  for(let p=-90;p<=90;p+=30){
+    for(const side of [-1,1]){
+      const x=axis*28+side*7,z=p;
+      const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,5.2,6),poleMat);pole.position.set(x,2.6,z);scene.add(pole);
+      const arm=new THREE.Mesh(new THREE.BoxGeometry(1.15,.09,.09),poleMat);arm.position.set(x+side*.5,5.05,z);scene.add(arm);
+      const lamp=new THREE.Mesh(new THREE.BoxGeometry(.48,.16,.32),lampMat);lamp.position.set(x+side,4.98,z);scene.add(lamp);
+    }
+  }
+}
+for(let i=-3;i<=3;i++){
+  for(const z of [-14,14]){
+    for(let n=0;n<5;n++){
+      const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.15,.025,.48),mat(0xe6e0cf));
+      stripe.position.set(i*1.55,.145,z+n*.72);scene.add(stripe);
+    }
+  }
 }
 const treeMat=mat(0x397447),trunkMat=mat(0x70523a);
 for(let i=0;i<110;i++){const x=(Math.random()-.5)*210,z=(Math.random()-.5)*210;if(Math.abs(x%28)<8||Math.abs(z%28)<8)continue;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,2,5),trunkMat);trunk.position.set(x,1,z);scene.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.5,6,5),treeMat);crown.position.set(x,3,z);scene.add(crown);}
