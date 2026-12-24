@@ -9,12 +9,12 @@ app.use(express.static("public"));
 app.use("/vendor", express.static("node_modules/three/build"));
 app.get("/healthz", (_req, res) => res.status(200).json({ ok: true, game: "Brasil Realidade RP" }));
 
-const serverNames = ["Brasil 1 · Principal", "Brasil 2 · Cidade", "Brasil 3 · Litoral", "Brasil 4 · Interior", "Brasil 5 · Roleplay"];
+const serverNames = ["Brasil · Principal"];
 const worlds = new Map(serverNames.map((name, i) => [String(i + 1), new Map()]));
 app.get("/api/servers", (_req, res) => res.json(serverNames.map((name, i) => ({ id: String(i + 1), name, region: "Brasil", players: worlds.get(String(i + 1)).size }))));
 
 io.on("connection", socket => {
-  const serverId = String(socket.handshake.auth?.serverId || "1");
+  const serverId = "1";
   const players = worlds.get(serverId);
   if (!players) { socket.disconnect(true); return; }
   socket.data.serverId = serverId;
