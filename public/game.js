@@ -49,80 +49,71 @@ function textured(color,texture,repeatX=1,repeatY=1){
 
 const windowMat = new THREE.MeshLambertMaterial({ color: 0x344653, emissive: 0x18242c });
 const trimMat = mat(0x766b5c);
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), textured(0xffffff,grassTexture,12,12));
-ground.rotation.x = -Math.PI / 2;
-scene.add(ground);
-const roadMat = textured(0xffffff,asphaltTexture,5,5), sidewalk = textured(0xffffff,concreteTexture,4,4), lineMat = mat(0xd6c99c);
-function road(x,z,w,d) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),roadMat); m.position.set(x,.06,z); scene.add(m);
-  const s = new THREE.Mesh(new THREE.BoxGeometry(w,.16,d+3),sidewalk); s.position.set(x,-.02,z); scene.add(s);
-  if (w>d) for(let i=-Math.floor(w/12);i<=Math.floor(w/12);i++){const l=new THREE.Mesh(new THREE.BoxGeometry(.12,.02,1.8),lineMat);l.position.set(x+i*12,.13,z);scene.add(l);}
+// Mapa original de mundo aberto: centro, bairros, zona industrial, morros, litoral e aeroporto.
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200,1200),textured(0xffffff,grassTexture,58,58));
+ground.rotation.x=-Math.PI/2;scene.add(ground);
+const roadMat=textured(0xffffff,asphaltTexture,5,5),sidewalk=textured(0xffffff,concreteTexture,4,4),lineMat=mat(0xd6c99c);
+function road(x,z,w,d){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),roadMat);m.position.set(x,.06,z);scene.add(m);
+ const s=new THREE.Mesh(new THREE.BoxGeometry(w,.16,d+3),sidewalk);s.position.set(x,-.02,z);scene.add(s);
+ if(w>d)for(let i=-Math.floor(w/24);i<=Math.floor(w/24);i++){const l=new THREE.Mesh(new THREE.BoxGeometry(.14,.02,2.4),lineMat);l.position.set(x+i*24,.13,z);scene.add(l);}
 }
-for(let i=-4;i<=4;i++){road(i*28,0,9,230);road(0,i*28,230,9);}
+for(let i=-4;i<=4;i++){road(i*120,0,14,1120);road(0,i*120,1120,14);}
+road(0,-535,1100,18);road(0,535,1100,18);road(-535,0,18,1100);road(535,0,18,1100);
+function districtAt(x,z){
+ if(x < -190)return "industrial";
+ if(z < -190)return "hills";
+ if(x > 190 && z > 150)return "airport";
+ if(z > 350)return "coast";
+ if(x > 190)return "business";
+ return "residential";
+}
 const buildingMats=[0xc8b9a1,0xb5c0c4,0xd0c7b4,0x9faeaa,0xd4b8a0,0xb9a58e,0x8f9b9e,0xd1c5aa].map(color=>textured(color,facadeTexture,2,3));
 const balconyMat=mat(0x5c6263),roofMat=mat(0x766b5c),glassMat=new THREE.MeshLambertMaterial({color:0x526b78,emissive:0x101a20});
-const unitBox = new THREE.BoxGeometry(1,1,1);
-for(let x=-100;x<=100;x+=14) for(let z=-100;z<=100;z+=14) {
-  if(Math.abs(x%28)<7||Math.abs(z%28)<7) continue;
-  const h=5+Math.random()*22,w=6+Math.random()*4,d=6+Math.random()*4;
+let buildingCount=0;
+for(let x=-500;x<=500;x+=38){
+ for(let z=-470;z<=470;z+=38){
+  if(buildingCount>=230)break;
+  if(Math.abs(x-Math.round(x/120)*120)<23||Math.abs(z-Math.round(z/120)*120)<23)continue;
+  const district=districtAt(x,z);
+  if(district==="coast"||district==="airport"||Math.sin(x*12.31+z*7.17)>.82)continue;
+  const h=district==="business"?18+Math.random()*48:district==="industrial"?7+Math.random()*15:district==="hills"?5+Math.random()*12:6+Math.random()*24;
+  const w=district==="industrial"?12+Math.random()*9:8+Math.random()*7,d=district==="industrial"?12+Math.random()*8:8+Math.random()*7;
   const b=new THREE.Mesh(unitBox,buildingMats[Math.floor(Math.random()*buildingMats.length)]);
-  b.scale.set(w,h,d);b.position.set(x,h/2,z);scene.add(b);
-  for(let yy=1.8;yy<h-1;yy+=3.2){
-    for(let xx=-w/2+1.2;xx<w/2-.5;xx+=2.1){
-      const win=new THREE.Mesh(new THREE.BoxGeometry(.95,1.25,.08),windowMat);
-      win.position.set(x+xx,yy,z-d/2-.06);scene.add(win);
-      const sill=new THREE.Mesh(new THREE.BoxGeometry(1.12,.12,.16),trimMat);
-      sill.position.set(x+xx,yy-.68,z-d/2-.04);scene.add(sill);
-    }
+  b.scale.set(w,h,d);b.position.set(x,h/2,z);scene.add(b);buildingCount++;
+  const floors=Math.min(8,Math.floor(h/3.5));
+  for(let yy=2.2;yy<h-1;yy+=Math.max(3.2,h/floors))for(let xx=-w/2+1.5;xx<w/2-1;xx+=3.1){
+   const win=new THREE.Mesh(new THREE.BoxGeometry(1.15,1.35,.08),glassMat);win.position.set(x+xx,yy,z-d/2-.06);scene.add(win);
   }
-  const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.25,.22,d+.25),roofMat);
-  roof.position.set(x,h+.1,z);scene.add(roof);
-  for(let side of [-1,1]){
-    for(let yy=2.1;yy<h-1;yy+=3.2){
-      for(let xx=-w/2+1.3;xx<w/2-.5;xx+=2.4){
-        const win=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.35,.09),glassMat);
-        win.position.set(x+xx,yy,z+side*(d/2+.055));scene.add(win);
-        if(Math.random()>.55){
-          const balcony=new THREE.Mesh(new THREE.BoxGeometry(1.35,.12,.55),balconyMat);
-          balcony.position.set(x+xx,yy-.83,z+side*(d/2+.28));scene.add(balcony);
-          const rail=new THREE.Mesh(new THREE.BoxGeometry(1.35,.42,.07),balconyMat);
-          rail.position.set(x+xx,yy-.58,z+side*(d/2+.52));scene.add(rail);
-        }
-      }
-    }
-  }
-  if(Math.random()>.42){
-    const rooftop=new THREE.Mesh(new THREE.BoxGeometry(w*.42,1.1,d*.4),buildingMats[Math.floor(Math.random()*buildingMats.length)]);
-    rooftop.position.set(x,h+.75,z);scene.add(rooftop);
-  }
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.25,.22,d+.25),roofMat);roof.position.set(x,h+.1,z);scene.add(roof);
+  if(district==="residential"&&Math.random()>.65){const balcony=new THREE.Mesh(new THREE.BoxGeometry(w*.65,.16,.65),balconyMat);balcony.position.set(x,h*.55,z-d/2-.28);scene.add(balcony);}
+ }
 }
-// Mobiliario urbano: postes, luminárias e faixas de pedestres.
-const poleMat=mat(0x34383a),lampMat=new THREE.MeshBasicMaterial({color:0xffd99a});
-for(let axis=-4;axis<=4;axis++){
-  for(let p=-90;p<=90;p+=30){
-    for(const side of [-1,1]){
-      const x=axis*28+side*7,z=p;
-      const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.13,5.2,6),poleMat);pole.position.set(x,2.6,z);scene.add(pole);
-      const arm=new THREE.Mesh(new THREE.BoxGeometry(1.15,.09,.09),poleMat);arm.position.set(x+side*.5,5.05,z);scene.add(arm);
-      const lamp=new THREE.Mesh(new THREE.BoxGeometry(.48,.16,.32),lampMat);lamp.position.set(x+side,4.98,z);scene.add(lamp);
-    }
-  }
-}
-for(let i=-3;i<=3;i++){
-  for(const z of [-14,14]){
-    for(let n=0;n<5;n++){
-      const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.15,.025,.48),mat(0xe6e0cf));
-      stripe.position.set(i*1.55,.145,z+n*.72);scene.add(stripe);
-    }
-  }
-}
+// Litoral com areia, mar e píeres.
+const sand=new THREE.Mesh(new THREE.PlaneGeometry(1120,78),mat(0xd7c18c));sand.rotation.x=-Math.PI/2;sand.position.set(0,.015,475);scene.add(sand);
+const water=new THREE.Mesh(new THREE.PlaneGeometry(1120,180),new THREE.MeshLambertMaterial({color:0x397f9a,transparent:true,opacity:.92}));water.rotation.x=-Math.PI/2;water.position.set(0,.025,570);scene.add(water);
+for(const x of [-330,0,310]){const pier=new THREE.Mesh(new THREE.BoxGeometry(9,.35,42),mat(0x80664a));pier.position.set(x,.25,500);scene.add(pier);}
+// Aeroporto com pista e hangares.
+const runway=new THREE.Mesh(new THREE.BoxGeometry(190,.14,25),mat(0x34383a));runway.position.set(365,.08,300);scene.add(runway);
+for(let x=280;x<455;x+=18){const mark=new THREE.Mesh(new THREE.BoxGeometry(8,.025,.7),mat(0xe8e5d8));mark.position.set(x,.17,300);scene.add(mark);}
+for(const [x,z] of [[300,265],[430,265]]){const hangar=new THREE.Mesh(new THREE.BoxGeometry(32,10,20),mat(0xb9b8ad));hangar.position.set(x,5,z);scene.add(hangar);}
+// Áreas verdes e encostas arborizadas.
 const treeMat=mat(0x397447),trunkMat=mat(0x70523a);
-for(let i=0;i<110;i++){const x=(Math.random()-.5)*210,z=(Math.random()-.5)*210;if(Math.abs(x%28)<8||Math.abs(z%28)<8)continue;const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,2,5),trunkMat);trunk.position.set(x,1,z);scene.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.5,6,5),treeMat);crown.position.set(x,3,z);scene.add(crown);}
+for(let i=0;i<260;i++){
+ const x=(Math.random()-.5)*1080,z=(Math.random()-.5)*1080,district=districtAt(x,z);
+ if(Math.abs(x-Math.round(x/120)*120)<25||Math.abs(z-Math.round(z/120)*120)<25||district==="airport"||district==="coast")continue;
+ if(district!=="hills"&&Math.random()>.42)continue;
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,2.2,5),trunkMat);trunk.position.set(x,1.1,z);scene.add(trunk);
+ const crown=new THREE.Mesh(new THREE.SphereGeometry(1.7,6,5),treeMat);crown.position.set(x,3.1,z);scene.add(crown);
+}
 const markets=[];
-for(const [x,z] of [[18,18],[-38,32],[46,-40]]){const shop=new THREE.Mesh(new THREE.BoxGeometry(5,3.5,4),mat(0xe8e0ce));shop.position.set(x,1.75,z);scene.add(shop);const sign=new THREE.Mesh(new THREE.BoxGeometry(3.8,.65,.12),mat(0xe0b94f));sign.position.set(x,3,z-2.06);scene.add(sign);markets.push(new THREE.Vector3(x,0,z));}
-const workPoint=new THREE.Vector3(-18,0,18);
-const work=new THREE.Mesh(new THREE.BoxGeometry(6,3.2,5),mat(0x7e9baf));work.position.set(workPoint.x,1.6,workPoint.z);scene.add(work);
-const workSign=new THREE.Mesh(new THREE.BoxGeometry(4,.6,.12),mat(0x3caa72));workSign.position.set(workPoint.x,2.8,workPoint.z-2.56);scene.add(workSign);
+for(const [x,z] of [[18,18],[-300,120],[240,-120],[360,360]]){
+ const shop=new THREE.Mesh(new THREE.BoxGeometry(7,4,6),mat(0xe8e0ce));shop.position.set(x,2,z);scene.add(shop);
+ const sign=new THREE.Mesh(new THREE.BoxGeometry(4.8,.7,.12),mat(0xe0b94f));sign.position.set(x,3.7,z-3.06);scene.add(sign);markets.push(new THREE.Vector3(x,0,z));
+}
+const workPoint=new THREE.Vector3(-42,0,42);
+const work=new THREE.Mesh(new THREE.BoxGeometry(9,5,7),mat(0x7e9baf));work.position.set(workPoint.x,2.5,workPoint.z);scene.add(work);
+const workSign=new THREE.Mesh(new THREE.BoxGeometry(5,.7,.12),mat(0x3caa72));workSign.position.set(workPoint.x,4,workPoint.z-3.56);scene.add(workSign);
 function makeCharacter(shirtColor=0x294e78){
   const g=new THREE.Group();
   const skin=mat(0xb9825d), shirt=mat(shirtColor), pants=mat(0x292f39), shoes=mat(0x17191d);
@@ -154,13 +145,13 @@ function makeCar(x,z,color,rotation=0){
   }
   g.position.set(x,0,z);g.rotation.y=rotation;scene.add(g);cars.push(g);return g;
 }
-[[12,8,0xd2b34d,0],[-18,-12,0x3f7196,Math.PI/2],[42,22,0x9c4438,Math.PI],[-44,8,0xd6d2c8,Math.PI/2],[72,-38,0x4b7656,0],[ -72,52,0x393d46,Math.PI/2]].forEach(v=>makeCar(...v));
+[[120,8,0xd2b34d,0],[-120,-12,0x3f7196,Math.PI/2],[240,122,0x9c4438,Math.PI],[-240,8,0xd6d2c8,Math.PI/2],[360,-240,0x4b7656,0],[-360,240,0x393d46,Math.PI/2]].forEach(v=>makeCar(...v));
 
 // Pedestres locais com rotas simples e baixo custo de renderização.
 const pedestrians=[];
 for(let i=0;i<12;i++){
   const npc=makeCharacter([0x8b4939,0x4d7254,0x8b7848,0x4a607c][i%4]);
-  npc.position.set((Math.random()-.5)*150,0,(Math.random()-.5)*150);
+  npc.position.set((Math.random()-.5)*850,0,(Math.random()-.5)*850);
   npc.userData.direction=Math.random()*Math.PI*2;
   npc.userData.walkTimer=2+Math.random()*6;
   scene.add(npc);pedestrians.push(npc);
@@ -171,11 +162,11 @@ const mini=document.getElementById("minimap"),miniCtx=mini.getContext("2d");
 let lastMini=0;
 function drawMinimap(t){
   if(t-lastMini<120)return;lastMini=t;
-  const ctx=miniCtx,w=mini.width,h=mini.height,cx=w/2,cy=h/2,scale=.62;
+  const ctx=miniCtx,w=mini.width,h=mini.height,cx=w/2,cy=h/2,scale=.105;
   ctx.clearRect(0,0,w,h);ctx.fillStyle="#344b3b";ctx.fillRect(0,0,w,h);
   const px=x=>cx+(x-player.position.x)*scale,py=z=>cy+(z-player.position.z)*scale;
   ctx.fillStyle="#62666a";
-  for(let n=-4;n<=4;n++){ctx.fillRect(px(n*28)-2,0,4,h);ctx.fillRect(0,py(n*28)-2,w,4);}
+  for(let n=-4;n<=4;n++){ctx.fillRect(px(n*120)-1.5,0,3,h);ctx.fillRect(0,py(n*120)-1.5,w,3);}
   ctx.fillStyle="#e4c36a";for(const m of markets)ctx.fillRect(px(m.x)-3,py(m.z)-3,6,6);
   ctx.fillStyle="#5ac78a";ctx.fillRect(px(workPoint.x)-3,py(workPoint.z)-3,6,6);
   ctx.fillStyle="#d5e0e7";for(const car of cars){const x=px(car.position.x),y=py(car.position.z);if(x>0&&x<w&&y>0&&y<h)ctx.fillRect(x-2,y-2,4,4);}
