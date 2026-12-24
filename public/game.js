@@ -122,6 +122,34 @@ for(let x=-500;x<=500;x+=38){
   }
  }
 }
+// Iluminação urbana decorativa: postes low-poly distribuídos nas avenidas.
+const poleMat=mat(0x45494b),poleArmMat=mat(0x555b5d);
+const streetLampGlow=new THREE.MeshBasicMaterial({color:0xffdca0});
+for(let avenue=-4;avenue<=4;avenue++){
+  for(let block=-4;block<=4;block+=2){
+    const positions=[
+      [avenue*120+10,block*120+48],
+      [block*120-48,avenue*120-10]
+    ];
+    for(const [lx,lz] of positions){
+      const pole=new THREE.Mesh(new THREE.CylinderGeometry(.075,.12,6.2,5),poleMat);
+      pole.position.set(lx,3.1,lz);scene.add(pole);
+      const arm=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,1.45),poleArmMat);
+      arm.position.set(lx,6.05,lz-.62);scene.add(arm);
+      const lamp=new THREE.Mesh(new THREE.BoxGeometry(.48,.16,.62),streetLampGlow);
+      lamp.position.set(lx,5.95,lz-1.28);scene.add(lamp);
+    }
+  }
+}
+// Pequenas ilhas de vegetação nos canteiros, sem luzes dinâmicas extras.
+const shrubMat=mat(0x456b43);
+for(let i=0;i<90;i++){
+  const x=(Math.random()-.5)*1000,z=(Math.random()-.5)*1000;
+  if(Math.abs(x-Math.round(x/120)*120)>9||Math.abs(z-Math.round(z/120)*120)>9)continue;
+  const shrub=new THREE.Mesh(new THREE.SphereGeometry(.65,5,4),shrubMat);
+  shrub.scale.set(1.4,.65,.8);shrub.position.set(x,.42,z);scene.add(shrub);
+}
+
 // Litoral com areia, mar e píeres.
 const sand=new THREE.Mesh(new THREE.PlaneGeometry(1120,78),mat(0xd7c18c));sand.rotation.x=-Math.PI/2;sand.position.set(0,.015,475);scene.add(sand);
 const water=new THREE.Mesh(new THREE.PlaneGeometry(1120,180),new THREE.MeshLambertMaterial({color:0x397f9a,transparent:true,opacity:.92}));water.rotation.x=-Math.PI/2;water.position.set(0,.025,570);scene.add(water);
