@@ -17,7 +17,8 @@ io.on("connection", socket => {
   const players = worlds.get(serverId);
   if (!players) { socket.disconnect(true); return; }
   socket.data.serverId = serverId;
-  socket.join("br-server-" + serverId);\n  socket.data.name = String(socket.handshake.auth?.name || "Visitante").trim().slice(0,20) || "Visitante";
+  socket.join("br-server-" + serverId);
+  socket.data.name = String(socket.handshake.auth?.name || "Visitante").trim().slice(0,20) || "Visitante";
   const player = { id: socket.id, x: 0, z: 0, rotation: 0 };
   players.set(socket.id, player);
   socket.emit("world:init", [...players.values()]);
