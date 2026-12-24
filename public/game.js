@@ -36,7 +36,9 @@ function connectToSelectedServer(){
   $("lobbyPlay").disabled=true;$("lobbyPlay").textContent="CONECTANDO...";
   $("lobbyStatus").textContent="Conectando ao servidor Brasil "+selectedServer+"...";
   if(socket){socket.removeAllListeners();socket.disconnect();}
-  const nickname=($("profileName")?.value||"Visitante").trim().slice(0,20)||"Visitante";\n  try{localStorage.setItem("brasil-realidade-profile",JSON.stringify({name:nickname,shirt:player.userData.shirtColor??2700920}));}catch{}\n  socket=io({auth:{serverId:selectedServer,name:nickname},reconnection:true,reconnectionAttempts:8,timeout:15000});
+  const nickname=($("profileName")?.value||"Visitante").trim().slice(0,20)||"Visitante";
+  try{localStorage.setItem("brasil-realidade-profile",JSON.stringify({name:nickname,shirt:player.userData.shirtColor??2700920}));}catch{}
+  socket=io({auth:{serverId:selectedServer,name:nickname},reconnection:true,reconnectionAttempts:8,timeout:15000});
   bindSocketEvents(socket);
 }
 $("lobbyPlay").addEventListener("click",connectToSelectedServer);
@@ -338,7 +340,8 @@ function makeCharacter(shirtColor=0x294e78){
     const shoe=new THREE.Mesh(new THREE.BoxGeometry(.29,.13,.42),shoes);shoe.position.set(side*.19,.12,.06);g.add(shoe);
     const sole=new THREE.Mesh(new THREE.BoxGeometry(.3,.035,.43),mat(0x08090a));sole.position.set(side*.19,.055,.06);g.add(sole);
   }
-  g.userData.shirt=shirt;\n  return g;
+  g.userData.shirt=shirt;
+  return g;
 }
 const player=makeCharacter(0x294e78);scene.add(player);
 try{const profile=JSON.parse(localStorage.getItem("brasil-realidade-profile")||"null");if(profile){$("profileName").value=profile.name||"Visitante";if(Number.isFinite(profile.shirt)){player.userData.shirtColor=profile.shirt;player.userData.shirt.color.setHex(profile.shirt);}}}catch{}
