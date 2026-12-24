@@ -293,6 +293,48 @@ for(let i=0;i<90;i++){
 const sand=new THREE.Mesh(new THREE.PlaneGeometry(1120,78),mat(0xd7c18c));sand.rotation.x=-Math.PI/2;sand.position.set(0,.015,475);scene.add(sand);
 const water=new THREE.Mesh(new THREE.PlaneGeometry(1120,180),new THREE.MeshLambertMaterial({color:0x397f9a,transparent:true,opacity:.92}));water.rotation.x=-Math.PI/2;water.position.set(0,.025,570);scene.add(water);
 for(const x of [-330,0,310]){const pier=new THREE.Mesh(new THREE.BoxGeometry(9,.35,42),mat(0x80664a));pier.position.set(x,.25,500);scene.add(pier);}
+// Região metropolitana original inspirada na geografia do Rio de Janeiro (sem copiar mapas de terceiros).
+// Baía ampla a leste, com contorno irregular e água própria.
+{
+ const bayShape=new THREE.Shape();
+ bayShape.moveTo(250, -160);bayShape.quadraticCurveTo(390,-80,470,30);
+ bayShape.quadraticCurveTo(610,150,820,115);bayShape.quadraticCurveTo(1010,70,1190,210);
+ bayShape.lineTo(1190,-430);bayShape.lineTo(500,-430);bayShape.quadraticCurveTo(340,-350,250,-160);
+ const bay=new THREE.Mesh(new THREE.ShapeGeometry(bayShape),new THREE.MeshLambertMaterial({color:0x286f91,transparent:true,opacity:.93}));
+ bay.rotation.x=-Math.PI/2;bay.position.y=.12;scene.add(bay);
+}
+// Morros de pedra e maciços verdes, silhuetas originais inspiradas na paisagem carioca.
+const rockMat=mat(0x77766f),mountainGreen=mat(0x315c3d);
+for(const [x,z,r,h] of [[-570,80,105,235],[-760,-170,145,285],[-390,-330,92,185],[120,220,88,170]]){
+ const rock=new THREE.Mesh(new THREE.ConeGeometry(r,h,7),rockMat);rock.position.set(x,h/2-3,z);scene.add(rock);
+ const greenSlope=new THREE.Mesh(new THREE.ConeGeometry(r*.91,h*.76,7),mountainGreen);greenSlope.position.set(x+8,h*.37,z+3);scene.add(greenSlope);
+}
+// Núcleos de casas coloridas em encostas: composição própria de comunidade em morro.
+for(let row=0;row<5;row++)for(let col=0;col<9;col++){
+ const x=-860+col*24+(row%2)*9,z=-420+row*23;
+ const h=5+((row*7+col*3)%5)*1.35,w=10+(col%3)*1.5;
+ const colors=[0xd18b62,0xd8c58b,0x7da6a0,0xb96e59,0x9c9eb7,0xe0d3bd];
+ const house=new THREE.Mesh(new THREE.BoxGeometry(w,h,10),mat(colors[(row*9+col)%colors.length]));
+ house.position.set(x,h/2,z);scene.add(house);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.35,.35,10.35),mat(0x514b46));roof.position.set(x,h+.18,z);scene.add(roof);
+ buildingColliders.push({x,z,halfW:w/2+1,halfD:6});
+}
+// Orla sul com bairros de praia, calçadão e quiosques.
+{
+ const promenade=new THREE.Mesh(new THREE.BoxGeometry(1120,.18,12),mat(0xd4c7ad));promenade.position.set(0,.09,455);scene.add(promenade);
+ for(let x=-520;x<=520;x+=130){
+  const kiosk=new THREE.Mesh(new THREE.BoxGeometry(8,3.2,6),mat(0xe9dfc9));kiosk.position.set(x,1.7,445);scene.add(kiosk);
+  const awning=new THREE.Mesh(new THREE.BoxGeometry(8.8,.35,6.8),mat(x%2?0xc65d48:0x397d70));awning.position.set(x,3.45,445);scene.add(awning);
+ }
+}
+// Porto e área central com armazéns e guindastes estilizados.
+for(const [x,z] of [[520,-250],[640,-300],[760,-230]]){
+ const warehouse=new THREE.Mesh(new THREE.BoxGeometry(54,13,28),mat(0xaaa99e));warehouse.position.set(x,6.5,z);scene.add(warehouse);
+ const crane=new THREE.Group();
+ const mast=new THREE.Mesh(new THREE.BoxGeometry(1.4,27,1.4),mat(0xc47c3d));mast.position.y=13.5;crane.add(mast);
+ const arm=new THREE.Mesh(new THREE.BoxGeometry(22,1.2,1.2),mat(0xc47c3d));arm.position.set(8,25,0);crane.add(arm);
+ crane.position.set(x+32,0,z);scene.add(crane);
+}
 // Aeroporto com pista e hangares.
 const runway=new THREE.Mesh(new THREE.BoxGeometry(190,.14,25),mat(0x34383a));runway.position.set(365,.08,300);scene.add(runway);
 for(let x=280;x<455;x+=18){const mark=new THREE.Mesh(new THREE.BoxGeometry(8,.025,.7),mat(0xe8e5d8));mark.position.set(x,.17,300);scene.add(mark);}
