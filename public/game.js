@@ -3,6 +3,17 @@ let socket = null;
 const selectedServer = "1";
 const lobby = document.getElementById("lobby");
 const $=id=>document.getElementById(id);
+const emulatorButton=document.getElementById("emulatorMode");
+const emulatorSaved=(()=>{try{return localStorage.getItem("br-emulator-mode")==="on";}catch{return false;}})();
+const androidDesktop=/Android/i.test(navigator.userAgent)&&((navigator.maxTouchPoints>0&&innerWidth>=700)||matchMedia("(hover:hover) and (pointer:fine)").matches);
+function setEmulatorMode(enabled){
+ document.documentElement.classList.toggle("emulator-mode",enabled);
+ if(emulatorButton){emulatorButton.setAttribute("aria-pressed",String(enabled));emulatorButton.textContent=enabled?"🎮 MODO EMULADOR ATIVADO":"🎮 ATIVAR MODO EMULADOR";}
+ try{localStorage.setItem("br-emulator-mode",enabled?"on":"off");}catch{}
+}
+setEmulatorMode(emulatorSaved||androidDesktop);
+emulatorButton?.addEventListener("click",()=>setEmulatorMode(!document.documentElement.classList.contains("emulator-mode")));
+
 async function refreshServerCounts(){
   try{
     const started=performance.now();
