@@ -1,5 +1,15 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-const socket = io();
+let socket = null;
+const lobby = document.getElementById("lobby");
+document.querySelectorAll("#serverList button").forEach(button => button.addEventListener("click", () => {
+  if (socket?.connected) socket.disconnect();
+  document.querySelectorAll("#serverList button").forEach(b => b.disabled = true);
+  const serverId = button.dataset.server;
+  button.textContent = "Conectando ao " + button.textContent + "...";
+  socket = io({ auth: { serverId }, reconnection: true, reconnectionAttempts: 8, timeout: 12000 });
+  socket.once("connect", () => { lobby.hidden = true; document.querySelectorAll("#serverList button").forEach(b => b.disabled = false); });
+  socket.once("connect_error", () => { button.textContent = "Falha ao conectar · " + button.dataset.server; document.querySelectorAll("#serverList button").forEach(b => b.disabled = false); });
+}));
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9db7c2);
 scene.fog = new THREE.Fog(0x9db7c2, 75, 220);
@@ -383,7 +393,7 @@ socket.on("world:init",list=>list.forEach(p=>{if(p.id!==socket.id)makeOther(p);}
 socket.on("player:join",p=>makeOther(p));
 socket.on("player:move",p=>{const g=others.get(p.id);if(g){g.position.set(p.x,0,p.z);g.rotation.y=p.rotation;}});
 socket.on("player:leave",id=>{const g=others.get(id);if(g){scene.remove(g);others.delete(id);}});
-socket.on("connect",()=>$("status").textContent="Online · "+socket.id.slice(0,5));
+socket.on("connect",()=>$("status").textContent="Online · Servidor Brasil "+socket.io.opts.auth.serverId+" · "+socket.id.slice(0,5));
 socket.on("disconnect",()=>$("status").textContent="Reconectando...");
 const form=$("chatForm"),input=$("chatInput"),messages=$("messages");
 form.addEventListener("submit",e=>{e.preventDefault();if(input.value.trim())socket.emit("chat:message",input.value.trim());input.value="";});
