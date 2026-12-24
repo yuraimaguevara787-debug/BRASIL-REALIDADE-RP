@@ -53,7 +53,7 @@ const sun = new THREE.DirectionalLight(0xffe0ad, 1.35);
 sun.position.set(-30, 60, 20);
 scene.add(sun);
 // Visual urbano original inspirado em jogos de mundo aberto da era PS2.
-const mat = color => new THREE.MeshLambertMaterial({ color, flatShading: true });
+const mat = color => new THREE.MeshStandardMaterial({ color, flatShading: true, roughness: 0.88, metalness: 0.015 });
 // Texturas procedurais originais: asfalto granulado, concreto, grama e reboco.
 function makeSurfaceTexture(base, speckle, count=2600, size=256){
   const canvas=document.createElement("canvas");canvas.width=canvas.height=size;
@@ -92,13 +92,14 @@ function makeSurfaceTexture(base, speckle, count=2600, size=256){
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
   texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.anisotropy=2;return texture;
 }
+// Materiais PBR leves: superfícies foscas com resposta de luz mais natural, sem sombras caras no mobile.
 const asphaltTexture=makeSurfaceTexture("#343638","asphalt",4200);
 const grassTexture=makeSurfaceTexture("#61764a","grass",3600);
 const concreteTexture=makeSurfaceTexture("#aaa69d","concrete",2200);
 const facadeTexture=makeSurfaceTexture("#b7afa2","concrete",1800);
 function textured(color,texture,repeatX=1,repeatY=1){
   const map=texture.clone();map.repeat.set(repeatX,repeatY);map.needsUpdate=true;
-  return new THREE.MeshLambertMaterial({color,map});
+  return new THREE.MeshStandardMaterial({color,map,roughness:0.92,metalness:0.01});
 }
 
 const windowMat = new THREE.MeshLambertMaterial({ color: 0x344653, emissive: 0x18242c });
