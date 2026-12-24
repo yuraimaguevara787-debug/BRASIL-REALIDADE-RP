@@ -380,10 +380,41 @@ for(let i=0;i<260;i++){
   }
  }
 }
+// Placas comerciais com letreiros originais em textura gerada localmente.
+function makeStoreLabel(title,subtitle,bg="#d8a94e"){
+ const canvas=document.createElement("canvas");canvas.width=512;canvas.height=128;
+ const ctx=canvas.getContext("2d");ctx.fillStyle=bg;ctx.fillRect(0,0,512,128);
+ ctx.fillStyle="#17242a";ctx.font="900 48px system-ui";ctx.textAlign="center";ctx.fillText(title,256,58);
+ ctx.font="700 21px system-ui";ctx.fillText(subtitle,256,96);
+ const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+ return new THREE.MeshBasicMaterial({map:tex});
+}
 const markets=[];
-for(const [x,z] of [[18,18],[-300,120],[240,-120],[360,360]]){
+const shopData=[[18,18,"MERCADO","ALIMENTOS","#e8c46b"],[-300,120,"OFICINA","MECÂNICA","#9ab7c4"],[240,-120,"FARMÁCIA","SAÚDE","#a9d4b4"],[360,360,"LOJAS","CENTRO","#d8a58a"]];
+for(const [x,z,title,subtitle,color] of shopData){
  const shop=new THREE.Mesh(new THREE.BoxGeometry(7,4,6),mat(0xe8e0ce));shop.position.set(x,2,z);scene.add(shop);
- const sign=new THREE.Mesh(new THREE.BoxGeometry(4.8,.7,.12),mat(0xe0b94f));sign.position.set(x,3.7,z-3.06);scene.add(sign);markets.push(new THREE.Vector3(x,0,z));
+ const sign=new THREE.Mesh(new THREE.BoxGeometry(4.8,.95,.14),makeStoreLabel(title,subtitle,color));sign.position.set(x,3.45,z-3.08);scene.add(sign);
+ markets.push(new THREE.Vector3(x,0,z));
+}
+// Pontos de ônibus com abrigo, banco e placa; geometria compartilhada e leve.
+{
+ const shelterRoofMat=mat(0x344c58),supportMat=mat(0x66777b),benchMat=mat(0x80684e);
+ const glassMatBus=new THREE.MeshLambertMaterial({color:0x9ebbc0,transparent:true,opacity:.38});
+ const routeLabel=makeStoreLabel("ÔNIBUS","PONTO DE PARADA","#e8c46b");
+ for(const [x,z,rot] of [[-600,18,0],[-240,18,0],[240,18,0],[600,18,0],[-18,-600,Math.PI/2],[-18,600,Math.PI/2],[720,-120,0],[-720,120,0]]){
+  const stop=new THREE.Group();stop.position.set(x,0,z);stop.rotation.y=rot;
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(6.2,.22,2.5),shelterRoofMat);roof.position.set(0,2.65,0);stop.add(roof);
+  for(const sx of [-2.8,2.8])for(const sz of [-1,1]){
+   const post=new THREE.Mesh(new THREE.BoxGeometry(.12,2.55,.12),supportMat);post.position.set(sx,1.35,sz);stop.add(post);
+  }
+  const back=new THREE.Mesh(new THREE.BoxGeometry(5.5,1.65,.09),glassMatBus);back.position.set(0,1.55,1.05);stop.add(back);
+  const bench=new THREE.Mesh(new THREE.BoxGeometry(3.8,.16,.55),benchMat);bench.position.set(0,.62,.35);stop.add(bench);
+  const benchLeg=new THREE.Mesh(new THREE.BoxGeometry(.12,.6,.12),supportMat);
+  for(const bx of [-1.6,1.6]){const leg=benchLeg.clone();leg.position.set(bx,.32,.35);stop.add(leg);}
+  const pole=new THREE.Mesh(new THREE.BoxGeometry(.12,3,.12),supportMat);pole.position.set(-3.45,1.5,-.75);stop.add(pole);
+  const route=new THREE.Mesh(new THREE.BoxGeometry(1.45,.68,.1),routeLabel);route.position.set(-3.45,2.55,-.75);stop.add(route);
+  scene.add(stop);
+ }
 }
 const workPoint=new THREE.Vector3(-42,0,42);
 const work=new THREE.Mesh(new THREE.BoxGeometry(9,5,7),mat(0x7e9baf));work.position.set(workPoint.x,2.5,workPoint.z);scene.add(work);
