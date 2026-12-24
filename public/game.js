@@ -389,6 +389,38 @@ function makeStoreLabel(title,subtitle,bg="#d8a94e"){
  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
  return new THREE.MeshBasicMaterial({map:tex});
 }
+// Posto de combustível original com cobertura, bombas e sinalização.
+{
+ const station=new THREE.Group();station.position.set(820,0,270);
+ const forecourt=new THREE.Mesh(new THREE.BoxGeometry(58,.12,42),mat(0x777b79));forecourt.position.set(0,.08,0);station.add(forecourt);
+ const canopy=new THREE.Mesh(new THREE.BoxGeometry(34,.55,17),mat(0xe5e2d7));canopy.position.set(0,5,0);station.add(canopy);
+ const canopyBand=new THREE.Mesh(new THREE.BoxGeometry(34,.48,1.1),mat(0xc64b38));canopyBand.position.set(0,4.72,-8.2);station.add(canopyBand);
+ for(const x of [-14,14])for(const z of [-6.8,6.8]){
+  const pillar=new THREE.Mesh(new THREE.BoxGeometry(.55,4.7,.55),mat(0xe7e1d2));pillar.position.set(x,2.5,z);station.add(pillar);
+ }
+ for(const x of [-9,-3,3,9]){
+  const base=new THREE.Mesh(new THREE.BoxGeometry(1.15,.95,1.15),mat(0xc9c9c3));base.position.set(x,.62,0);station.add(base);
+  const pump=new THREE.Mesh(new THREE.BoxGeometry(.82,1.35,.72),mat(0xe7e7df));pump.position.set(x,1.72,0);station.add(pump);
+  const display=new THREE.Mesh(new THREE.BoxGeometry(.52,.28,.045),mat(0x263d42));display.position.set(x,1.95,-.38);station.add(display);
+  const hose=new THREE.Mesh(new THREE.TorusGeometry(.28,.045,5,10,Math.PI),mat(0x25292a));hose.rotation.z=Math.PI/2;hose.position.set(x+.48,1.5,.05);station.add(hose);
+ }
+ const signPole=new THREE.Mesh(new THREE.BoxGeometry(.35,7,.35),mat(0x55595a));signPole.position.set(23,3.5,-12);station.add(signPole);
+ const sign=new THREE.Mesh(new THREE.BoxGeometry(5.2,2.6,.3),makeStoreLabel("POSTO","COMBUSTÍVEL","#d65b46"));sign.position.set(23,6.7,-12);station.add(sign);
+ scene.add(station);
+}
+// Estacionamentos públicos com vagas pintadas e calçadas de acesso.
+{
+ const lots=[[500,270,42,30],[500,-390,50,32],[-520,330,44,30]];
+ for(const [x,z,w,d] of lots){
+  const lot=new THREE.Mesh(new THREE.BoxGeometry(w,.1,d),mat(0x55595b));lot.position.set(x,.075,z);scene.add(lot);
+  const stripeMat=new THREE.MeshBasicMaterial({color:0xe9e6d8});
+  for(let i=0;i<7;i++){
+   const mark=new THREE.Mesh(new THREE.BoxGeometry(.14,.025,10),stripeMat);mark.position.set(x-w/2+5+i*5.2,.14,z-2);scene.add(mark);
+  }
+  const endLine=new THREE.Mesh(new THREE.BoxGeometry(w-4,.025,.16),stripeMat);endLine.position.set(x,.14,z+3.1);scene.add(endLine);
+  const curb=new THREE.Mesh(new THREE.BoxGeometry(w+1,.22,1.1),mat(0xb7b1a4));curb.position.set(x,.13,z+d/2);scene.add(curb);
+ }
+}
 const markets=[];
 const shopData=[[18,18,"MERCADO","ALIMENTOS","#e8c46b"],[-300,120,"OFICINA","MECÂNICA","#9ab7c4"],[240,-120,"FARMÁCIA","SAÚDE","#a9d4b4"],[360,360,"LOJAS","CENTRO","#d8a58a"]];
 for(const [x,z,title,subtitle,color] of shopData){
@@ -485,6 +517,7 @@ function makeCar(x,z,color,rotation=0){
   g.position.set(x,0,z);g.rotation.y=rotation;scene.add(g);cars.push(g);return g;
 }
 [[120,8,0xd2b34d,0],[-120,-12,0x3f7196,Math.PI/2],[240,122,0x9c4438,Math.PI],[-240,8,0xd6d2c8,Math.PI/2],[360,-240,0x4b7656,0],[-360,240,0x393d46,Math.PI/2]].forEach(v=>makeCar(...v));
+// Mais veículos estacionados para dar variedade visual à cidade.\n[[510,270,0x315b79,0],[520,270,0xb5b2a9,Math.PI],[500,-390,0x8a493c,Math.PI/2],[-520,330,0x4b7258,0]].forEach(v=>makeCar(...v));
 // Veículo de exposição do lobby: modelo original renderizado no cenário 3D.
 const lobbyShowcaseCar=makeCar(4,0,0xc49a42,0);
 
