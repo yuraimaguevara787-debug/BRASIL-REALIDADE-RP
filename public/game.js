@@ -22,18 +22,36 @@ const mat = color => new THREE.MeshLambertMaterial({ color, flatShading: true })
 function makeSurfaceTexture(base, speckle, count=2600, size=256){
   const canvas=document.createElement("canvas");canvas.width=canvas.height=size;
   const c=canvas.getContext("2d");c.fillStyle=base;c.fillRect(0,0,size,size);
+  // Ruído em várias escalas, manchas e marcas para superfícies urbanas menos artificiais.
   for(let i=0;i<count;i++){
-    const v=Math.floor(Math.random()*70),alpha=.035+Math.random()*.16;
+    const v=Math.floor(Math.random()*110),alpha=.035+Math.random()*.20;
     c.fillStyle=`rgba(${v},${v},${v},${alpha})`;
-    const w=1+Math.random()*3;c.fillRect(Math.random()*size,Math.random()*size,w,w);
+    const w=1+Math.random()*(speckle==="asphalt"?4:7);
+    c.fillRect(Math.random()*size,Math.random()*size,w,w*(.5+Math.random()));
+  }
+  for(let i=0;i<90;i++){
+    const x=Math.random()*size,y=Math.random()*size,r=2+Math.random()*15;
+    const g=c.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,speckle==="grass"?"rgba(35,65,28,.16)":"rgba(25,24,22,.10)");
+    g.addColorStop(1,"rgba(0,0,0,0)");
+    c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
   }
   if(speckle==="asphalt"){
-    c.strokeStyle="rgba(12,14,16,.22)";c.lineWidth=1;
-    for(let i=0;i<18;i++){let x=Math.random()*size,y=Math.random()*size;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.random()*14,y+Math.random()*9);c.stroke();}
-  }
-  if(speckle==="concrete"){
-    c.strokeStyle="rgba(255,255,255,.12)";c.lineWidth=2;
-    for(let i=0;i<24;i++){let x=Math.random()*size,y=Math.random()*size;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.random()*24,y+Math.random()*24);c.stroke();}
+    c.strokeStyle="rgba(12,14,16,.32)";c.lineWidth=1;
+    for(let i=0;i<30;i++){let x=Math.random()*size,y=Math.random()*size;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.random()*22,y+Math.random()*12);c.stroke();}
+    c.fillStyle="rgba(10,12,13,.18)";
+    for(let i=0;i<18;i++){c.beginPath();c.ellipse(Math.random()*size,Math.random()*size,2+Math.random()*7,1+Math.random()*3,Math.random(),0,Math.PI*2);c.fill();}
+  }else if(speckle==="concrete"){
+    c.strokeStyle="rgba(255,255,255,.18)";c.lineWidth=1;
+    for(let i=0;i<38;i++){let x=Math.random()*size,y=Math.random()*size;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.random()*28,y+Math.random()*25);c.stroke();}
+    c.strokeStyle="rgba(55,52,46,.13)";
+    for(let y=0;y<size;y+=64){c.beginPath();c.moveTo(0,y+Math.random()*5);c.lineTo(size,y+Math.random()*5);c.stroke();}
+  }else if(speckle==="grass"){
+    for(let i=0;i<700;i++){
+      const x=Math.random()*size,y=Math.random()*size;
+      c.strokeStyle=Math.random()>.5?"rgba(32,65,25,.28)":"rgba(174,166,91,.22)";
+      c.lineWidth=1;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.random()*3-1,y-2-Math.random()*5);c.stroke();
+    }
   }
   const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
   texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.anisotropy=2;return texture;
