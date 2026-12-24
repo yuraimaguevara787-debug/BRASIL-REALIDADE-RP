@@ -6,6 +6,7 @@ const app = express();
 const server = createServer(app);
 const io = new Server(server, { cors: { origin: true } });
 app.use(express.static("public"));
+app.use("/vendor", express.static("node_modules/three/build"));
 app.get("/healthz", (_req, res) => res.status(200).json({ ok: true, game: "Brasil Realidade RP" }));
 
 const serverNames = ["Brasil 1 · Principal", "Brasil 2 · Cidade", "Brasil 3 · Litoral", "Brasil 4 · Interior", "Brasil 5 · Roleplay"];
