@@ -50,7 +50,7 @@ function textured(color,texture,repeatX=1,repeatY=1){
 const windowMat = new THREE.MeshLambertMaterial({ color: 0x344653, emissive: 0x18242c });
 const trimMat = mat(0x766b5c);
 // Mapa original de mundo aberto: centro, bairros, zona industrial, morros, litoral e aeroporto.
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200,1200),textured(0xffffff,grassTexture,58,58));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(2500,2500),textured(0xffffff,grassTexture,58,58));
 ground.rotation.x=-Math.PI/2;scene.add(ground);
 const roadMat=textured(0xffffff,asphaltTexture,5,5),sidewalk=textured(0xffffff,concreteTexture,4,4),lineMat=mat(0xd6c99c);
 const lampMat=new THREE.MeshBasicMaterial({color:0xffd99a});
@@ -60,16 +60,16 @@ function road(x,z,w,d){
  const s=new THREE.Mesh(new THREE.BoxGeometry(w,.16,d+3),sidewalk);s.position.set(x,-.02,z);scene.add(s);
  if(w>d)for(let i=-Math.floor(w/24);i<=Math.floor(w/24);i++){const l=new THREE.Mesh(new THREE.BoxGeometry(.14,.02,2.4),lineMat);l.position.set(x+i*24,.13,z);scene.add(l);}
 }
-for(let i=-4;i<=4;i++){road(i*120,0,14,1120);road(0,i*120,1120,14);}
+for(let i=-10;i<=10;i++){road(i*120,0,14,2500);road(0,i*120,2500,14);}
 // Faixas de pedestres nas principais esquinas; InstancedMesh mantém poucas chamadas de desenho.
 {
  const stripeGeometry=new THREE.BoxGeometry(12,.025,.62);
  const stripeMaterial=new THREE.MeshBasicMaterial({color:0xe7e5dc});
- const verticalCrossings=new THREE.InstancedMesh(stripeGeometry,stripeMaterial,9*9*2*5);
+ const verticalCrossings=new THREE.InstancedMesh(stripeGeometry,stripeMaterial,21*21*2*5);
  const horizontalGeometry=new THREE.BoxGeometry(.62,.025,12);
- const horizontalCrossings=new THREE.InstancedMesh(horizontalGeometry,stripeMaterial,9*9*2*5);
+ const horizontalCrossings=new THREE.InstancedMesh(horizontalGeometry,stripeMaterial,21*21*2*5);
  const dummy=new THREE.Object3D();let vi=0,hi=0;
- for(let gx=-4;gx<=4;gx++)for(let gz=-4;gz<=4;gz++){
+ for(let gx=-10;gx<=10;gx++)for(let gz=-10;gz<=10;gz++){
   for(const side of [-1,1]){
    for(let stripe=0;stripe<5;stripe++){
     dummy.position.set(gx*120,.155,gz*120+side*(10.5+stripe*.82));
@@ -83,7 +83,7 @@ for(let i=-4;i<=4;i++){road(i*120,0,14,1120);road(0,i*120,1120,14);}
  horizontalCrossings.instanceMatrix.needsUpdate=true;
  scene.add(verticalCrossings,horizontalCrossings);
 }
-road(0,-535,1100,18);road(0,535,1100,18);road(-535,0,18,1100);road(535,0,18,1100);
+road(0,-1235,2500,18);road(0,1235,2500,18);road(-1235,0,18,2500);road(1235,0,18,2500);
 function districtAt(x,z){
  if(x < -190)return "industrial";
  if(z < -190)return "hills";
@@ -95,9 +95,9 @@ function districtAt(x,z){
 const buildingMats=[0xc8b9a1,0xb5c0c4,0xd0c7b4,0x9faeaa,0xd4b8a0,0xb9a58e,0x8f9b9e,0xd1c5aa].map(color=>textured(color,facadeTexture,2,3));
 const balconyMat=mat(0x5c6263),roofMat=mat(0x766b5c),glassMat=new THREE.MeshLambertMaterial({color:0x526b78,emissive:0x101a20});
 let buildingCount=0;
-for(let x=-500;x<=500;x+=38){
- for(let z=-470;z<=470;z+=38){
-  if(buildingCount>=230)break;
+for(let x=-1200;x<=1200;x+=38){
+ for(let z=-1200;z<=1200;z+=38){
+  if(buildingCount>=650)break;
   if(Math.abs(x-Math.round(x/120)*120)<23||Math.abs(z-Math.round(z/120)*120)<23)continue;
   const district=districtAt(x,z);
   if(district==="coast"||district==="airport"||Math.sin(x*12.31+z*7.17)>.82)continue;
@@ -148,13 +148,13 @@ for(let x=-500;x<=500;x+=38){
 const signalPoleGeometry=new THREE.CylinderGeometry(.07,.1,4.8,5);
 const signalBoxGeometry=new THREE.BoxGeometry(.42,.95,.32);
 const signalBulbGeometry=new THREE.SphereGeometry(.105,6,5);
-const signalPoleInstances=new THREE.InstancedMesh(signalPoleGeometry,mat(0x45494b),162);
-const signalBoxInstances=new THREE.InstancedMesh(signalBoxGeometry,trimMat,162);
-const signalRedInstances=new THREE.InstancedMesh(signalBulbGeometry,new THREE.MeshBasicMaterial({color:0xff3030}),162);
-const signalGreenInstances=new THREE.InstancedMesh(signalBulbGeometry,new THREE.MeshBasicMaterial({color:0x28d66f}),162);
+const signalPoleInstances=new THREE.InstancedMesh(signalPoleGeometry,mat(0x45494b),882);
+const signalBoxInstances=new THREE.InstancedMesh(signalBoxGeometry,trimMat,882);
+const signalRedInstances=new THREE.InstancedMesh(signalBulbGeometry,new THREE.MeshBasicMaterial({color:0xff3030}),882);
+const signalGreenInstances=new THREE.InstancedMesh(signalBulbGeometry,new THREE.MeshBasicMaterial({color:0x28d66f}),882);
 const signalDummy=new THREE.Object3D(),signalPositions=[];
 let signalIndex=0;
-for(let gx=-4;gx<=4;gx++)for(let gz=-4;gz<=4;gz++){
+for(let gx=-10;gx<=10;gx++)for(let gz=-10;gz<=10;gz++){
   for(const axis of [0,1]){
     const sx=gx*120+(axis===0?8:-8),sz=gz*120+(axis===0?-8:8);
     signalDummy.position.set(sx,2.4,sz);signalDummy.rotation.set(0,axis*Math.PI/2,0);signalDummy.updateMatrix();
@@ -181,8 +181,8 @@ function updateTrafficSignals(t){
 // Iluminação urbana decorativa: postes low-poly distribuídos nas avenidas.
 const poleMat=mat(0x45494b),poleArmMat=mat(0x555b5d);
 const streetLampGlow=new THREE.MeshBasicMaterial({color:0xffdca0});
-for(let avenue=-4;avenue<=4;avenue++){
-  for(let block=-4;block<=4;block+=2){
+for(let avenue=-10;avenue<=10;avenue++){
+  for(let block=-10;block<=10;block+=2){
     const positions=[
       [avenue*120+10,block*120+48],
       [block*120-48,avenue*120-10]
@@ -200,7 +200,7 @@ for(let avenue=-4;avenue<=4;avenue++){
 // Pequenas ilhas de vegetação nos canteiros, sem luzes dinâmicas extras.
 const shrubMat=mat(0x456b43);
 for(let i=0;i<90;i++){
-  const x=(Math.random()-.5)*1000,z=(Math.random()-.5)*1000;
+  const x=(Math.random()-.5)*2400,z=(Math.random()-.5)*2400;
   if(Math.abs(x-Math.round(x/120)*120)>9||Math.abs(z-Math.round(z/120)*120)>9)continue;
   const shrub=new THREE.Mesh(new THREE.SphereGeometry(.65,5,4),shrubMat);
   shrub.scale.set(1.4,.65,.8);shrub.position.set(x,.42,z);scene.add(shrub);
@@ -217,7 +217,7 @@ for(const [x,z] of [[300,265],[430,265]]){const hangar=new THREE.Mesh(new THREE.
 // Áreas verdes e encostas arborizadas.
 const treeMat=mat(0x397447),trunkMat=mat(0x70523a);
 for(let i=0;i<260;i++){
- const x=(Math.random()-.5)*1080,z=(Math.random()-.5)*1080,district=districtAt(x,z);
+ const x=(Math.random()-.5)*2480,z=(Math.random()-.5)*2480,district=districtAt(x,z);
  if(Math.abs(x-Math.round(x/120)*120)<25||Math.abs(z-Math.round(z/120)*120)<25||district==="airport"||district==="coast")continue;
  if(district!=="hills"&&Math.random()>.42)continue;
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,2.2,5),trunkMat);trunk.position.set(x,1.1,z);scene.add(trunk);
@@ -298,7 +298,7 @@ function makeCar(x,z,color,rotation=0){
 const pedestrians=[];
 for(let i=0;i<12;i++){
   const npc=makeCharacter([0x8b4939,0x4d7254,0x8b7848,0x4a607c][i%4]);
-  npc.position.set((Math.random()-.5)*850,0,(Math.random()-.5)*850);
+  npc.position.set((Math.random()-.5)*2400,0,(Math.random()-.5)*2400);
   npc.userData.direction=Math.random()*Math.PI*2;
   npc.userData.walkTimer=2+Math.random()*6;
   scene.add(npc);pedestrians.push(npc);
@@ -313,7 +313,7 @@ function drawMinimap(t){
   ctx.clearRect(0,0,w,h);ctx.fillStyle="#344b3b";ctx.fillRect(0,0,w,h);
   const px=x=>cx+(x-player.position.x)*scale,py=z=>cy+(z-player.position.z)*scale;
   ctx.fillStyle="#62666a";
-  for(let n=-4;n<=4;n++){ctx.fillRect(px(n*120)-1.5,0,3,h);ctx.fillRect(0,py(n*120)-1.5,w,3);}
+  for(let n=-10;n<=10;n++){ctx.fillRect(px(n*120)-1.5,0,3,h);ctx.fillRect(0,py(n*120)-1.5,w,3);}
   ctx.fillStyle="#e4c36a";for(const m of markets)ctx.fillRect(px(m.x)-3,py(m.z)-3,6,6);
   ctx.fillStyle="#5ac78a";ctx.fillRect(px(workPoint.x)-3,py(workPoint.z)-3,6,6);
   ctx.fillStyle="#d5e0e7";for(const car of cars){const x=px(car.position.x),y=py(car.position.z);if(x>0&&x<w&&y>0&&y<h)ctx.fillRect(x-2,y-2,4,4);}
