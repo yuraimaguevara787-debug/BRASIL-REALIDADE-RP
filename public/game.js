@@ -84,6 +84,27 @@ for(let i=-10;i<=10;i++){road(i*120,0,14,2500);road(0,i*120,2500,14);}
  scene.add(verticalCrossings,horizontalCrossings);
 }
 road(0,-1235,2500,18);road(0,1235,2500,18);road(-1235,0,18,2500);road(1235,0,18,2500);
+// Rio largo atravessando o mapa de leste a oeste, com margens e pontes nas avenidas.
+const riverMaterial=new THREE.MeshLambertMaterial({color:0x246f91,transparent:true,opacity:.94});
+const river=new THREE.Mesh(new THREE.PlaneGeometry(2500,82),riverMaterial);
+river.rotation.x=-Math.PI/2;river.position.set(0,.13,30);scene.add(river);
+const bankMaterial=mat(0x8b8874),bridgeDeckMaterial=mat(0x55595b),bridgeRailMaterial=mat(0x343a3d);
+for(const z of [-13,73]){
+ const bank=new THREE.Mesh(new THREE.BoxGeometry(2500,.22,5),bankMaterial);
+ bank.position.set(0,.04,z);scene.add(bank);
+}
+for(let x=-1200;x<=1200;x+=120){
+ const deck=new THREE.Mesh(new THREE.BoxGeometry(19,.42,98),bridgeDeckMaterial);
+ deck.position.set(x,.36,30);scene.add(deck);
+ for(const side of [-1,1]){
+  const rail=new THREE.Mesh(new THREE.BoxGeometry(.32,1.05,98),bridgeRailMaterial);
+  rail.position.set(x+side*9.2,1.08,30);scene.add(rail);
+  for(let z=-15;z<=75;z+=15){
+   const post=new THREE.Mesh(new THREE.BoxGeometry(.42,1.35,.42),bridgeRailMaterial);
+   post.position.set(x+side*9.2,1.18,z);scene.add(post);
+  }
+ }
+}
 function districtAt(x,z){
  if(x < -190)return "industrial";
  if(z < -190)return "hills";
