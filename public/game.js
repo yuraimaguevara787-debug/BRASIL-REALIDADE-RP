@@ -144,6 +144,40 @@ for(let x=-500;x<=500;x+=38){
   }
  }
 }
+// Semáforos urbanos originais: instâncias compartilhadas para economizar draw calls no celular.
+const signalPoleGeometry=new THREE.CylinderGeometry(.07,.1,4.8,5);
+const signalBoxGeometry=new THREE.BoxGeometry(.42,.95,.32);
+const signalBulbGeometry=new THREE.SphereGeometry(.105,6,5);
+const signalPoleInstances=new THREE.InstancedMesh(signalPoleGeometry,poleMat,162);
+const signalBoxInstances=new THREE.InstancedMesh(signalBoxGeometry,trimMat,162);
+const signalRedInstances=new THREE.InstancedMesh(signalBulbGeometry,new THREE.MeshBasicMaterial({color:0xff3030}),162);
+const signalGreenInstances=new THREE.InstancedMesh(signalBulbGeometry,new THREE.MeshBasicMaterial({color:0x28d66f}),162);
+const signalDummy=new THREE.Object3D(),signalPositions=[];
+let signalIndex=0;
+for(let gx=-4;gx<=4;gx++)for(let gz=-4;gz<=4;gz++){
+  for(const axis of [0,1]){
+    const sx=gx*120+(axis===0?8:-8),sz=gz*120+(axis===0?-8:8);
+    signalDummy.position.set(sx,2.4,sz);signalDummy.rotation.set(0,axis*Math.PI/2,0);signalDummy.updateMatrix();
+    signalPoleInstances.setMatrixAt(signalIndex,signalDummy.matrix);
+    signalDummy.position.set(sx,4.25,sz);signalDummy.updateMatrix();signalBoxInstances.setMatrixAt(signalIndex,signalDummy.matrix);
+    signalDummy.position.set(sx,4.48,sz+.19);signalDummy.updateMatrix();signalRedInstances.setMatrixAt(signalIndex,signalDummy.matrix);
+    signalDummy.position.set(sx,4.02,sz+.19);signalDummy.updateMatrix();signalGreenInstances.setMatrixAt(signalIndex,signalDummy.matrix);
+    signalPositions.push({x:sx,z:sz,index:signalIndex,axis});signalIndex++;
+  }
+}
+scene.add(signalPoleInstances,signalBoxInstances,signalRedInstances,signalGreenInstances);
+let lastSignalPhase=-1;
+function updateTrafficSignals(t){
+  const phase=Math.floor(t/7000)%2;
+  if(phase===lastSignalPhase)return;lastSignalPhase=phase;
+  for(const s of signalPositions){
+    const green=(s.axis===phase);
+    signalRedInstances.setColorAt(s.index,new THREE.Color(green?0x351010:0xff3030));
+    signalGreenInstances.setColorAt(s.index,new THREE.Color(green?0x28d66f:0x10351f));
+  }
+  signalRedInstances.instanceColor.needsUpdate=true;
+  signalGreenInstances.instanceColor.needsUpdate=true;
+}
 // Iluminação urbana decorativa: postes low-poly distribuídos nas avenidas.
 const poleMat=mat(0x45494b),poleArmMat=mat(0x555b5d);
 const streetLampGlow=new THREE.MeshBasicMaterial({color:0xffdca0});
@@ -313,7 +347,7 @@ form.addEventListener("submit",e=>{e.preventDefault();if(input.value.trim())sock
 socket.on("chat:message",m=>{const d=document.createElement("div");d.textContent=m.name+": "+m.text;messages.append(d);while(messages.children.length>6)messages.firstChild.remove();});
 save();
 function iNpc(npc){return pedestrians.indexOf(npc)*.7;}
-function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-lastFrame)/1000,.1);lastFrame=t;gameMinutes=(gameMinutes+dt*2)%1440;const hour=Math.floor(gameMinutes/60),minute=Math.floor(gameMinutes%60);$("clock").textContent=String(hour).padStart(2,"0")+":"+String(minute).padStart(2,"0")+" · "+(hour<6?"Madrugada":hour<12?"Manhã":hour<18?"Tarde":"Noite");const light=Math.max(.16,Math.sin(gameMinutes/1440*Math.PI*2-Math.PI/2)*.5+.5);sun.intensity=.22+light*1.12;scene.background.setHSL(.56,.24,.18+light*.39);scene.fog.color.copy(scene.background);if(t-lastNeeds>1000){updateNeeds();lastNeeds=t;}const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);const running=keys.shift&&energy>1&&food>0&&water>0,speed=running?.19:.12;let dx=(Math.sin(yaw)*f+Math.cos(yaw)*side)*speed,dz=(Math.cos(yaw)*f-Math.sin(yaw)*side)*speed;const moving=!!(dx||dz);if(currentVehicle){currentVehicle.rotation.y+=side*.035;const v=f*.34;currentVehicle.position.x+=Math.sin(currentVehicle.rotation.y)*v;currentVehicle.position.z+=Math.cos(currentVehicle.rotation.y)*v;player.position.copy(currentVehicle.position);player.rotation.y=currentVehicle.rotation.y;for(const wheel of currentVehicle.children.filter(o=>o.geometry?.type==="CylinderGeometry"))wheel.rotation.x+=v*.7;dx=0;dz=0;}else{player.position.x+=dx;player.position.z+=dz;if(moving)player.rotation.y=Math.atan2(dx,dz);}const gait=moving?Math.sin(t*.014)*(running?.62:.38):0;player.userData.legs?.forEach((limb,i)=>limb.rotation.x=gait*(i===0?1:-1));player.userData.arms?.forEach((limb,i)=>limb.rotation.x=-gait*(i===0?1:-1));for(const npc of pedestrians){npc.userData.walkTimer-=dt;if(npc.userData.walkTimer<=0){npc.userData.direction+=(Math.random()-.5)*2;npc.userData.walkTimer=2+Math.random()*6;}const a=npc.userData.direction;npc.position.x+=Math.sin(a)*dt*.7;npc.position.z+=Math.cos(a)*dt*.7;npc.rotation.y=a;const step=Math.sin(t*.006+iNpc(npc))*0.25;npc.userData.legs?.forEach((leg,i)=>leg.rotation.x=step*(i? -1:1));}
+function animate(t){requestAnimationFrame(animate);updateTrafficSignals(t);const dt=Math.min((t-lastFrame)/1000,.1);lastFrame=t;gameMinutes=(gameMinutes+dt*2)%1440;const hour=Math.floor(gameMinutes/60),minute=Math.floor(gameMinutes%60);$("clock").textContent=String(hour).padStart(2,"0")+":"+String(minute).padStart(2,"0")+" · "+(hour<6?"Madrugada":hour<12?"Manhã":hour<18?"Tarde":"Noite");const light=Math.max(.16,Math.sin(gameMinutes/1440*Math.PI*2-Math.PI/2)*.5+.5);sun.intensity=.22+light*1.12;scene.background.setHSL(.56,.24,.18+light*.39);scene.fog.color.copy(scene.background);if(t-lastNeeds>1000){updateNeeds();lastNeeds=t;}const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);const running=keys.shift&&energy>1&&food>0&&water>0,speed=running?.19:.12;let dx=(Math.sin(yaw)*f+Math.cos(yaw)*side)*speed,dz=(Math.cos(yaw)*f-Math.sin(yaw)*side)*speed;const moving=!!(dx||dz);if(currentVehicle){currentVehicle.rotation.y+=side*.035;const v=f*.34;currentVehicle.position.x+=Math.sin(currentVehicle.rotation.y)*v;currentVehicle.position.z+=Math.cos(currentVehicle.rotation.y)*v;player.position.copy(currentVehicle.position);player.rotation.y=currentVehicle.rotation.y;for(const wheel of currentVehicle.children.filter(o=>o.geometry?.type==="CylinderGeometry"))wheel.rotation.x+=v*.7;dx=0;dz=0;}else{player.position.x+=dx;player.position.z+=dz;if(moving)player.rotation.y=Math.atan2(dx,dz);}const gait=moving?Math.sin(t*.014)*(running?.62:.38):0;player.userData.legs?.forEach((limb,i)=>limb.rotation.x=gait*(i===0?1:-1));player.userData.arms?.forEach((limb,i)=>limb.rotation.x=-gait*(i===0?1:-1));for(const npc of pedestrians){npc.userData.walkTimer-=dt;if(npc.userData.walkTimer<=0){npc.userData.direction+=(Math.random()-.5)*2;npc.userData.walkTimer=2+Math.random()*6;}const a=npc.userData.direction;npc.position.x+=Math.sin(a)*dt*.7;npc.position.z+=Math.cos(a)*dt*.7;npc.rotation.y=a;const step=Math.sin(t*.006+iNpc(npc))*0.25;npc.userData.legs?.forEach((leg,i)=>leg.rotation.x=step*(i? -1:1));}
 const focus=currentVehicle?currentVehicle:player;const target=new THREE.Vector3(focus.position.x-Math.sin(yaw)*8,5.0,focus.position.z-Math.cos(yaw)*8);camera.position.lerp(target,.12);camera.lookAt(focus.position.x,1.2,focus.position.z);if(t-lastSend>80){socket.emit("player:move",{x:player.position.x,z:player.position.z,rotation:player.rotation.y});lastSend=t;}drawMinimap(t);renderer.render(scene,camera);}
 animate(0);
 addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));renderer.setSize(innerWidth,innerHeight);});
