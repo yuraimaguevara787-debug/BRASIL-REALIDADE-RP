@@ -700,7 +700,8 @@ function makeCar(x,z,color,rotation=0){
   g.position.set(x,0,z);g.rotation.y=rotation;g.userData.condition=100;scene.add(g);cars.push(g);return g;
 }
 [[120,8,0xd2b34d,0],[-120,-12,0x3f7196,Math.PI/2],[240,122,0x9c4438,Math.PI],[-240,8,0xd6d2c8,Math.PI/2],[360,-240,0x4b7656,0],[-360,240,0x393d46,Math.PI/2]].forEach(v=>makeCar(...v));
-// Mais veículos estacionados para dar variedade visual à cidade.\n[[510,270,0x315b79,0],[520,270,0xb5b2a9,Math.PI],[500,-390,0x8a493c,Math.PI/2],[-520,330,0x4b7258,0]].forEach(v=>makeCar(...v));
+// Mais veículos estacionados para dar variedade visual à cidade.
+[[510,270,0x315b79,0],[520,270,0xb5b2a9,Math.PI],[500,-390,0x8a493c,Math.PI/2],[-520,330,0x4b7258,0]].forEach(v=>makeCar(...v));
 // Ônibus urbanos dirigíveis: carroceria alongada, janelas, portas e rodas.
 function makeBus(x,z,color,rotation=0){
  const g=new THREE.Group();
@@ -787,7 +788,8 @@ let keys={},yaw=0,drag=false,last={x:0,y:0},lastSend=0,lastNeeds=0,currentVehicl
 let food=100,water=100,energy=100,money=500,fuel=100,gameMinutes=480,lastFrame=0;
 const busRouteStops=[{x:-240,z:18},{x:240,z:18},{x:600,z:18},{x:-600,z:18}];let busRouteActive=false,busRouteIndex=0;
 let jobRole="entregador";
-const patrolPoints=[{x:-360,z:0,label:"Praça Central"},{x:0,z:240,label:"Terminal Urbano"},{x:360,z:0,label:"Avenida Comercial"}];\nconst policePoints=[{x:620,z:150,label:"Praça da Delegacia"},{x:180,z:-240,label:"Avenida Norte"},{x:-720,z:360,label:"Orla da Cidade"}];let policeIndex=0,policeShiftActive=false;
+const patrolPoints=[{x:-360,z:0,label:"Praça Central"},{x:0,z:240,label:"Terminal Urbano"},{x:360,z:0,label:"Avenida Comercial"}];
+const policePoints=[{x:620,z:150,label:"Praça da Delegacia"},{x:180,z:-240,label:"Avenida Norte"},{x:-720,z:360,label:"Orla da Cidade"}];let policeIndex=0,policeShiftActive=false;
 let patrolIndex=0,patrolActive=false;
 const fireCalls=[{x:-480,z:-360,label:"Residencial Norte"},{x:300,z:-360,label:"Centro Comercial"},{x:1080,z:420,label:"Distrito Industrial"}];let fireCallIndex=0,fireShiftActive=false;
 const deliveryStops=[{x:-360,z:240,label:"Residencial"},{x:480,z:120,label:"Comercial"},{x:0,z:-480,label:"Zona Norte"}];
@@ -798,7 +800,8 @@ const carriedParcel=new THREE.Group();
 const parcelBox=new THREE.Mesh(new THREE.BoxGeometry(.48,.48,.48),mat(0xb9854f));parcelBox.position.y=1.12;carriedParcel.add(parcelBox);
 const parcelTape=new THREE.Mesh(new THREE.BoxGeometry(.5,.07,.5),mat(0xe8d49a));parcelTape.position.y=1.12;carriedParcel.add(parcelTape);
 carriedParcel.position.set(0,0,-.34);carriedParcel.visible=false;player.add(carriedParcel);
-const policeMarkers=policePoints.map(p=>{const r=new THREE.Mesh(new THREE.TorusGeometry(4.5,.26,6,24),new THREE.MeshBasicMaterial({color:0x4da3ff}));r.rotation.x=Math.PI/2;r.position.set(p.x,.38,p.z);scene.add(r);return r;});\nconst patrolMarkers=patrolPoints.map((p,i)=>{const ring=new THREE.Mesh(new THREE.TorusGeometry(4,.22,6,24),new THREE.MeshBasicMaterial({color:0x36d88b}));ring.rotation.x=Math.PI/2;ring.position.set(p.x,.35,p.z);scene.add(ring);return ring;});
+const policeMarkers=policePoints.map(p=>{const r=new THREE.Mesh(new THREE.TorusGeometry(4.5,.26,6,24),new THREE.MeshBasicMaterial({color:0x4da3ff}));r.rotation.x=Math.PI/2;r.position.set(p.x,.38,p.z);scene.add(r);return r;});
+const patrolMarkers=patrolPoints.map((p,i)=>{const ring=new THREE.Mesh(new THREE.TorusGeometry(4,.22,6,24),new THREE.MeshBasicMaterial({color:0x36d88b}));ring.rotation.x=Math.PI/2;ring.position.set(p.x,.35,p.z);scene.add(ring);return ring;});
 const fireMarkers=fireCalls.map(p=>{const ring=new THREE.Mesh(new THREE.TorusGeometry(5,.3,6,24),new THREE.MeshBasicMaterial({color:0xff563f}));ring.rotation.x=Math.PI/2;ring.position.set(p.x,.4,p.z);scene.add(ring);return ring;});
 const jobInfo={entregador:{name:"Entregador",pay:120},mecanico:{name:"Mecânico",pay:150},motorista:{name:"Motorista",pay:135},seguranca:{name:"Segurança",pay:160},policial:{name:"Policial",pay:220},paramedico:{name:"Paramédico",pay:180},bombeiro:{name:"Bombeiro",pay:200}};
 $("jobRole").addEventListener("change",e=>{jobRole=e.target.value; $("hint").textContent="Profissão selecionada: "+jobInfo[jobRole].name+". Vá ao centro de serviços e pressione E para concluir um turno.";});
