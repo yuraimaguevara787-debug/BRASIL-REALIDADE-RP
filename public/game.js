@@ -181,7 +181,7 @@ for(let x=-1200;x<=1200;x+=38){
   const h=district==="business"?18+Math.random()*48:district==="industrial"?7+Math.random()*15:district==="hills"?5+Math.random()*12:6+Math.random()*24;
   const w=district==="industrial"?12+Math.random()*9:8+Math.random()*7,d=district==="industrial"?12+Math.random()*8:8+Math.random()*7;
   const b=new THREE.Mesh(unitBox,buildingMats[Math.floor(Math.random()*buildingMats.length)]);
-  b.scale.set(w,h,d);b.position.set(x,h/2,z);scene.add(b);buildingColliders.push({x,z,halfW:w/2+.9,halfD:d/2+.9});buildingCount++;
+  b.scale.set(w,h,d);b.position.set(x,h/2,z);scene.add(b);buildingColliders.push({x,z,halfW:w/2+.9,halfD:d/2+.9,height:h});buildingCount++;
   const floors=Math.min(8,Math.floor(h/3.5));
   for(let yy=2.2;yy<h-1;yy+=Math.max(3.2,h/floors))for(let xx=-w/2+1.5;xx<w/2-1;xx+=3.1){
    const win=new THREE.Mesh(new THREE.BoxGeometry(1.15,1.35,.08),glassMat);win.position.set(x+xx,yy,z-d/2-.06);scene.add(win);
@@ -341,6 +341,44 @@ for(let i=0;i<260;i++){
  if(district!=="hills"&&Math.random()>.42)continue;
  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,2.2,5),trunkMat);trunk.position.set(x,1.1,z);scene.add(trunk);
  const crown=new THREE.Mesh(new THREE.SphereGeometry(1.7,6,5),treeMat);crown.position.set(x,3.1,z);scene.add(crown);
+}
+// Detalhes urbanos brasileiros originais: caixas d'água nos telhados e palmeiras na orla.
+{
+ const tankMat=mat(0x477b91),tankTopMat=mat(0x315d70),tankBaseMat=mat(0x55595a);
+ const tankBody=new THREE.CylinderGeometry(.82,.82,1.55,9);
+ const tankLid=new THREE.CylinderGeometry(.86,.86,.12,9);
+ const tankSupport=new THREE.BoxGeometry(1.95,.16,1.95);
+ let tankCount=0;
+ for(const b of buildingColliders){
+  if(b.height<8||tankCount>=48||Math.random()>.38)continue;
+  const baseY=b.height+.18;
+  const support=new THREE.Mesh(tankSupport,tankBaseMat);
+  support.position.set(b.x,baseY,b.z);scene.add(support);
+  const body=new THREE.Mesh(tankBody,tankMat);
+  body.position.set(b.x,baseY+.88,b.z);scene.add(body);
+  const lid=new THREE.Mesh(tankLid,tankTopMat);
+  lid.position.set(b.x,baseY+1.72,b.z);scene.add(lid);
+  const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.65,5),tankBaseMat);
+  pipe.position.set(b.x+.62,baseY+.35,b.z+.55);scene.add(pipe);
+  tankCount++;
+ }
+ // Palmeiras low-poly com folhas compartilhadas e poucas faces para bom desempenho.
+ const palmTrunkMat=mat(0x806044),palmLeafMats=[mat(0x39764b),mat(0x4b8954)];
+ const trunkGeo=new THREE.CylinderGeometry(.18,.28,5.8,6);
+ const leafGeo=new THREE.ConeGeometry(.24,3.8,4);
+ for(let i=0;i<22;i++){
+  const x=-500+i*47.5,z=438+(i%2)*13;
+  const trunk=new THREE.Mesh(trunkGeo,palmTrunkMat);
+  trunk.position.set(x,2.9,z);trunk.rotation.z=(i%3-1)*.035;scene.add(trunk);
+  for(let f=0;f<6;f++){
+   const leaf=new THREE.Mesh(leafGeo,palmLeafMats[f%2]);
+   const angle=f*Math.PI/3;
+   leaf.position.set(x+Math.cos(angle)*1.25,5.55+Math.sin(f*1.7)*.18,z+Math.sin(angle)*1.25);
+   leaf.rotation.z=-Math.cos(angle)*.95;
+   leaf.rotation.x=Math.sin(angle)*.95;
+   leaf.scale.set(.8,1,.8);scene.add(leaf);
+  }
+ }
 }
 const markets=[];
 for(const [x,z] of [[18,18],[-300,120],[240,-120],[360,360]]){
