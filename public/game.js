@@ -3,9 +3,9 @@ const socket = io();
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9db7c2);
 scene.fog = new THREE.Fog(0x9db7c2, 75, 220);
-const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, .1, 260);
+const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, .1, 210);
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "low-power" });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.15));
+renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth<700 ? .82 : 1.05));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = false;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -137,7 +137,7 @@ let buildingCount=0;
 const buildingColliders=[];
 for(let x=-1200;x<=1200;x+=38){
  for(let z=-1200;z<=1200;z+=38){
-  if(buildingCount>=650)break;
+  if(buildingCount>=280)break;
   if(Math.abs(x-Math.round(x/120)*120)<23||Math.abs(z-Math.round(z/120)*120)<23)continue;
   const district=districtAt(x,z);
   if(district==="coast"||district==="airport"||Math.sin(x*12.31+z*7.17)>.82)continue;
@@ -151,7 +151,7 @@ for(let x=-1200;x<=1200;x+=38){
   }
   const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.25,.22,d+.25),roofMat);roof.position.set(x,h+.1,z);scene.add(roof);
   // Detalhes arquitetônicos extras, com geometria simples para manter bom desempenho mobile.
-  const floorsDetail=Math.max(1,Math.min(10,Math.floor(h/3.2)));
+  const floorsDetail=Math.max(1,Math.min(6,Math.floor(h/4.2)));
   for(let floor=0;floor<floorsDetail;floor++){
    const yy=2.1+floor* Math.max(3.1,(h-2)/floorsDetail);
    if(yy>h-1)continue;
@@ -390,4 +390,4 @@ function iNpc(npc){return pedestrians.indexOf(npc)*.7;}
 function animate(t){requestAnimationFrame(animate);updateTrafficSignals(t);const dt=Math.min((t-lastFrame)/1000,.1);lastFrame=t;gameMinutes=(gameMinutes+dt*2)%1440;const hour=Math.floor(gameMinutes/60),minute=Math.floor(gameMinutes%60);$("clock").textContent=String(hour).padStart(2,"0")+":"+String(minute).padStart(2,"0")+" · "+(hour<6?"Madrugada":hour<12?"Manhã":hour<18?"Tarde":"Noite");const light=Math.max(.16,Math.sin(gameMinutes/1440*Math.PI*2-Math.PI/2)*.5+.5);sun.intensity=.22+light*1.12;scene.background.setHSL(.56,.24,.18+light*.39);scene.fog.color.copy(scene.background);if(t-lastNeeds>1000){updateNeeds();lastNeeds=t;}const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);const running=keys.shift&&energy>1&&food>0&&water>0,speed=running?.19:.12;let dx=(Math.sin(yaw)*f+Math.cos(yaw)*side)*speed,dz=(Math.cos(yaw)*f-Math.sin(yaw)*side)*speed;const moving=!!(dx||dz);if(currentVehicle){currentVehicle.rotation.y+=side*.035;const v=f*.34;currentVehicle.position.x+=Math.sin(currentVehicle.rotation.y)*v;currentVehicle.position.z+=Math.cos(currentVehicle.rotation.y)*v;player.position.copy(currentVehicle.position);player.rotation.y=currentVehicle.rotation.y;for(const wheel of currentVehicle.children.filter(o=>o.geometry?.type==="CylinderGeometry"))wheel.rotation.x+=v*.7;dx=0;dz=0;}else{const nextX=THREE.MathUtils.clamp(player.position.x+dx,-1240,1240),nextZ=THREE.MathUtils.clamp(player.position.z+dz,-1240,1240);const blocked=buildingColliders.some(b=>Math.abs(nextX-b.x)<b.halfW&&Math.abs(nextZ-b.z)<b.halfD);if(!blocked){player.position.x=nextX;player.position.z=nextZ;}if(moving)player.rotation.y=Math.atan2(dx,dz);}const gait=moving?Math.sin(t*.014)*(running?.62:.38):0;player.userData.legs?.forEach((limb,i)=>limb.rotation.x=gait*(i===0?1:-1));player.userData.arms?.forEach((limb,i)=>limb.rotation.x=-gait*(i===0?1:-1));for(const npc of pedestrians){npc.userData.walkTimer-=dt;if(npc.userData.walkTimer<=0){npc.userData.direction+=(Math.random()-.5)*2;npc.userData.walkTimer=2+Math.random()*6;}const a=npc.userData.direction;npc.position.x+=Math.sin(a)*dt*.7;npc.position.z+=Math.cos(a)*dt*.7;npc.rotation.y=a;const step=Math.sin(t*.006+iNpc(npc))*0.25;npc.userData.legs?.forEach((leg,i)=>leg.rotation.x=step*(i? -1:1));}
 const focus=currentVehicle?currentVehicle:player;const target=new THREE.Vector3(focus.position.x-Math.sin(yaw)*8,5.0,focus.position.z-Math.cos(yaw)*8);camera.position.lerp(target,.12);camera.lookAt(focus.position.x,1.2,focus.position.z);if(t-lastSend>80){socket.emit("player:move",{x:player.position.x,z:player.position.z,rotation:player.rotation.y});lastSend=t;}drawMinimap(t);renderer.render(scene,camera);}
 animate(0);
-addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));renderer.setSize(innerWidth,innerHeight);});
+addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700 ? .82 : 1.05));renderer.setSize(innerWidth,innerHeight);});
