@@ -18,19 +18,48 @@ sun.position.set(-30, 60, 20);
 scene.add(sun);
 // Visual urbano original inspirado em jogos de mundo aberto da era PS2.
 const mat = color => new THREE.MeshLambertMaterial({ color, flatShading: true });
+// Texturas procedurais originais: asfalto granulado, concreto, grama e reboco.
+function makeSurfaceTexture(base, speckle, count=2600, size=256){
+  const canvas=document.createElement("canvas");canvas.width=canvas.height=size;
+  const c=canvas.getContext("2d");c.fillStyle=base;c.fillRect(0,0,size,size);
+  for(let i=0;i<count;i++){
+    const v=Math.floor(Math.random()*70),alpha=.035+Math.random()*.16;
+    c.fillStyle=`rgba(${v},${v},${v},${alpha})`;
+    const w=1+Math.random()*3;c.fillRect(Math.random()*size,Math.random()*size,w,w);
+  }
+  if(speckle==="asphalt"){
+    c.strokeStyle="rgba(12,14,16,.22)";c.lineWidth=1;
+    for(let i=0;i<18;i++){let x=Math.random()*size,y=Math.random()*size;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.random()*14,y+Math.random()*9);c.stroke();}
+  }
+  if(speckle==="concrete"){
+    c.strokeStyle="rgba(255,255,255,.12)";c.lineWidth=2;
+    for(let i=0;i<24;i++){let x=Math.random()*size,y=Math.random()*size;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.random()*24,y+Math.random()*24);c.stroke();}
+  }
+  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
+  texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.anisotropy=2;return texture;
+}
+const asphaltTexture=makeSurfaceTexture("#343638","asphalt",4200);
+const grassTexture=makeSurfaceTexture("#61764a","grass",3600);
+const concreteTexture=makeSurfaceTexture("#aaa69d","concrete",2200);
+const facadeTexture=makeSurfaceTexture("#b7afa2","concrete",1800);
+function textured(color,texture,repeatX=1,repeatY=1){
+  const map=texture.clone();map.repeat.set(repeatX,repeatY);map.needsUpdate=true;
+  return new THREE.MeshLambertMaterial({color,map});
+}
+
 const windowMat = new THREE.MeshLambertMaterial({ color: 0x344653, emissive: 0x18242c });
 const trimMat = mat(0x766b5c);
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), mat(0x668b58));
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), textured(0xffffff,grassTexture,12,12));
 ground.rotation.x = -Math.PI / 2;
 scene.add(ground);
-const roadMat = mat(0x292d31), sidewalk = mat(0xaaa49a), lineMat = mat(0xd6c99c);
+const roadMat = textured(0xffffff,asphaltTexture,5,5), sidewalk = textured(0xffffff,concreteTexture,4,4), lineMat = mat(0xd6c99c);
 function road(x,z,w,d) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),roadMat); m.position.set(x,.06,z); scene.add(m);
   const s = new THREE.Mesh(new THREE.BoxGeometry(w,.16,d+3),sidewalk); s.position.set(x,-.02,z); scene.add(s);
   if (w>d) for(let i=-Math.floor(w/12);i<=Math.floor(w/12);i++){const l=new THREE.Mesh(new THREE.BoxGeometry(.12,.02,1.8),lineMat);l.position.set(x+i*12,.13,z);scene.add(l);}
 }
 for(let i=-4;i<=4;i++){road(i*28,0,9,230);road(0,i*28,230,9);}
-const buildingMats=[0xc8b9a1,0xb5c0c4,0xd0c7b4,0x9faeaa,0xd4b8a0,0xb9a58e,0x8f9b9e,0xd1c5aa].map(mat);
+const buildingMats=[0xc8b9a1,0xb5c0c4,0xd0c7b4,0x9faeaa,0xd4b8a0,0xb9a58e,0x8f9b9e,0xd1c5aa].map(color=>textured(color,facadeTexture,2,3));
 const balconyMat=mat(0x5c6263),roofMat=mat(0x766b5c),glassMat=new THREE.MeshLambertMaterial({color:0x526b78,emissive:0x101a20});
 const unitBox = new THREE.BoxGeometry(1,1,1);
 for(let x=-100;x<=100;x+=14) for(let z=-100;z<=100;z+=14) {
