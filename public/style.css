@@ -2,3 +2,5 @@
 @media(max-width:600px){#hud{top:8px;left:8px;padding:9px 10px}#help{max-width:245px;font-size:10px}#needs{gap:5px}#needs span{padding:4px 5px}#chat{left:8px;bottom:8px;width:min(260px,64vw)}#mobile{right:10px;bottom:14px;gap:4px}#mobile button{width:46px;height:43px}}
 
 #minimap{position:fixed;z-index:2;right:14px;top:14px;width:clamp(105px,18vw,150px);height:auto;aspect-ratio:1;border-radius:50%;border:3px solid #e8dfc7;box-shadow:0 3px 15px #0009;background:#293b32dd;pointer-events:none}@media(max-width:600px){#minimap{right:8px;top:8px;width:104px}#hud{max-width:calc(100vw - 125px)}}
+
+#jobPicker{pointer-events:auto;font-size:12px;margin-top:7px}#jobRole{margin-left:5px;padding:5px 7px;background:#e9eee9;color:#17252b;font-weight:700;max-width:155px}@media(max-width:600px){#jobPicker{font-size:10px}#jobRole{padding:4px;max-width:120px}}
