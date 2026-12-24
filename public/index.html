@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>Brasil Realidade RP</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="hud">
+    <div class="brand">BRASIL REALIDADE RP</div>
+    <div id="status">Conectando...</div>
+    <div id="clock">08:00 · Manhã</div>
+    <div id="wallet">Saldo: R$ 500</div>
+    <div id="needs"><span>Fome <b id="food">100</b>%</span><span>Sede <b id="water">100</b>%</span><span>Energia <b id="energy">100</b>%</span></div>
+    <div id="help">WASD/setas: andar · Shift: correr · E: interagir · arraste: olhar</div>
+    <div id="hint">Vá ao mercado ou ao centro de entregas e pressione E.</div>
+  </div>
+  <div id="chat"><div id="messages"></div><form id="chatForm"><input id="chatInput" maxlength="160" placeholder="Mensagem..."><button>Enviar</button></form></div>
+  <div id="mobile"><button data-key="w">▲</button><div><button data-key="a">◀</button><button data-key="s">▼</button><button data-key="d">▶</button></div></div>
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/game.js"></script>
+</body>
+</html>
