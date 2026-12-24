@@ -298,6 +298,51 @@ for(let i=0;i<90;i++){
 const sand=new THREE.Mesh(new THREE.PlaneGeometry(1120,78),mat(0xd7c18c));sand.rotation.x=-Math.PI/2;sand.position.set(0,.015,475);scene.add(sand);
 const water=new THREE.Mesh(new THREE.PlaneGeometry(1120,180),new THREE.MeshLambertMaterial({color:0x397f9a,transparent:true,opacity:.92}));water.rotation.x=-Math.PI/2;water.position.set(0,.025,570);scene.add(water);
 for(const x of [-330,0,310]){const pier=new THREE.Mesh(new THREE.BoxGeometry(9,.35,42),mat(0x80664a));pier.position.set(x,.25,500);scene.add(pier);}
+// Pequena marina pesqueira na orla, com trapiches e barcos originais low-poly.
+{
+ const dockMat=mat(0x80664a),dockPostMat=mat(0x594b3d),boatColors=[0xd9e0dc,0xc66d45,0x477b83];
+ for(const x of [-455,430]){
+  const dock=new THREE.Mesh(new THREE.BoxGeometry(8,.42,58),dockMat);
+  dock.position.set(x,.28,520);scene.add(dock);
+  for(const z of [495,510,530,545]){
+   for(const side of [-1,1]){
+    const post=new THREE.Mesh(new THREE.CylinderGeometry(.22,.28,2.2,6),dockPostMat);
+    post.position.set(x+side*3.3,-.35,z);scene.add(post);
+   }
+  }
+  const bollardMat=mat(0x333a3b);
+  for(const z of [500,540]){
+   const bollard=new THREE.Mesh(new THREE.CylinderGeometry(.18,.22,.7,6),bollardMat);
+   bollard.position.set(x,.75,z);scene.add(bollard);
+  }
+ }
+ for(let i=0;i<3;i++){
+  const x=[-490,390,485][i],z=[565,565,585][i],boat=new THREE.Group();
+  const hull=new THREE.Mesh(new THREE.BoxGeometry(3.8,.72,9.2),mat(boatColors[i]));
+  hull.position.y=.55;boat.add(hull);
+  const bow=new THREE.Mesh(new THREE.ConeGeometry(1.9,2.5,4),mat(boatColors[i]));
+  bow.rotation.x=Math.PI/2;bow.position.set(0,.55,-5.1);boat.add(bow);
+  const deck=new THREE.Mesh(new THREE.BoxGeometry(3.2,.18,5.8),mat(0xb9b2a0));
+  deck.position.set(0,1,-.35);boat.add(deck);
+  const cabin=new THREE.Mesh(new THREE.BoxGeometry(2.1,1.55,2.1),mat(0xe8e2d4));
+  cabin.position.set(0,1.82,.65);boat.add(cabin);
+  const windshield=new THREE.Mesh(new THREE.BoxGeometry(1.8,.62,.08),new THREE.MeshLambertMaterial({color:0x6c929c,transparent:true,opacity:.8}));
+  windshield.position.set(0,2.05,-.43);boat.add(windshield);
+  const mast=new THREE.Mesh(new THREE.CylinderGeometry(.055,.07,3.1,5),mat(0x514a40));
+  mast.position.set(1.25,2.45,2.6);boat.add(mast);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.42,.12,6,12),mat(0xd66b45));
+  ring.position.set(1.55,1.25,1.2);ring.rotation.y=Math.PI/2;boat.add(ring);
+  boat.position.set(x,.05,z);boat.rotation.y=i===1?.12:i===2?-.18:0;scene.add(boat);
+ }
+ // Boias de sinalização junto à entrada dos trapiches.
+ for(const [x,z] of [[-520,540],[-405,548],[365,550],[525,560]]){
+  const buoy=new THREE.Mesh(new THREE.CylinderGeometry(.38,.5,.9,7),mat(0xe2a443));
+  buoy.position.set(x,.55,z);scene.add(buoy);
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(.28,6,5),mat(0xf2e7cf));
+  cap.position.set(x,1.08,z);scene.add(cap);
+ }
+}
+
 // Região metropolitana original inspirada na geografia do Rio de Janeiro (sem copiar mapas de terceiros).
 // Baía ampla a leste, com contorno irregular e água própria.
 {
@@ -654,6 +699,9 @@ function drawMinimap(t){
   // Parque da orla e quadra esportiva.
   ctx.fillStyle="#71805d";ctx.fillRect(px(-270),py(340),52,8);
   ctx.fillStyle="#397b70";ctx.fillRect(px(-312),py(394),6,4);
+  // Marina pesqueira da orla.
+  ctx.fillStyle="#397f9a";ctx.fillRect(px(-550),py(650),116,18);
+  ctx.fillStyle="#80664a";ctx.fillRect(px(-459),py(548),2,13);ctx.fillRect(px(426),py(548),2,13);
   ctx.fillStyle="#62666a";
   for(let n=-10;n<=10;n++){ctx.fillRect(px(n*120)-1.5,0,3,h);ctx.fillRect(0,py(n*120)-1.5,w,3);}
   ctx.fillStyle="#e4c36a";for(const m of markets)ctx.fillRect(px(m.x)-3,py(m.z)-3,6,6);
