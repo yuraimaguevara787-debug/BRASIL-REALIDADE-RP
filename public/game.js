@@ -1,16 +1,8 @@
 import * as THREE from "/vendor/three.module.js";
 let socket = null;
-let selectedServer = "1";
+const selectedServer = "1";
 const lobby = document.getElementById("lobby");
 const $=id=>document.getElementById(id);
-const serverButtons=[...document.querySelectorAll("#serverList button")];
-function selectServer(button){
-  selectedServer=button.dataset.server;
-  serverButtons.forEach(b=>{b.classList.toggle("selected",b===button);b.setAttribute("aria-pressed",String(b===button));});
-  $("selectedServerName").textContent=button.querySelector(".server-name").textContent;
-  $("lobbyStatus").textContent="Servidor selecionado · pronto para entrar";
-}
-serverButtons.forEach(button=>button.addEventListener("click",()=>selectServer(button)));
 async function refreshServerCounts(){
   try{
     const started=performance.now();
@@ -18,8 +10,9 @@ async function refreshServerCounts(){
     if(!response.ok)throw new Error("status "+response.status);
     $("serverPing").textContent=Math.round(performance.now()-started)+" ms";
     const servers=await response.json();
-    for(const server of servers){const count=$("players-"+server.id);if(count)count.textContent=server.players+" online";}
-  }catch{$("serverPing").textContent="—";$("lobbyStatus").textContent="Não foi possível atualizar os servidores agora.";}
+    const server=servers[0];
+    if(server){$("players-1").textContent=server.players+" online";}
+  }catch{$("serverPing").textContent="—";$("lobbyStatus").textContent="Não foi possível atualizar o servidor agora.";}
 }
 refreshServerCounts();setInterval(refreshServerCounts,15000);
 function bindSocketEvents(s){
@@ -42,7 +35,7 @@ function connectToSelectedServer(){
   bindSocketEvents(socket);
 }
 $("lobbyPlay").addEventListener("click",connectToSelectedServer);
-selectServer(serverButtons[0]);
+
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9db7c2);
 scene.fog = new THREE.Fog(0x9db7c2, 75, 220);
