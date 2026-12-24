@@ -148,7 +148,7 @@ for(let x=-500;x<=500;x+=38){
 const signalPoleGeometry=new THREE.CylinderGeometry(.07,.1,4.8,5);
 const signalBoxGeometry=new THREE.BoxGeometry(.42,.95,.32);
 const signalBulbGeometry=new THREE.SphereGeometry(.105,6,5);
-const signalPoleInstances=new THREE.InstancedMesh(signalPoleGeometry,poleMat,162);
+const signalPoleInstances=new THREE.InstancedMesh(signalPoleGeometry,mat(0x45494b),162);
 const signalBoxInstances=new THREE.InstancedMesh(signalBoxGeometry,trimMat,162);
 const signalRedInstances=new THREE.InstancedMesh(signalBulbGeometry,new THREE.MeshBasicMaterial({color:0xff3030}),162);
 const signalGreenInstances=new THREE.InstancedMesh(signalBulbGeometry,new THREE.MeshBasicMaterial({color:0x28d66f}),162);
